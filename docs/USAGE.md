@@ -834,15 +834,17 @@ The [`examples/`](../examples/) directory provides five complete, self-contained
   3. **Declarative webhook sync + `'naizo:fetch'` receipts (`D43`, `D51`):** `naizo-get` (`naizo-path="results.day_length"`, `naizo-into="#api-receipt"`) and `naizo-post` (`naizo-body="db"`, `naizo-path="data"`, `naizo-into="#api-receipt"`) drive `#net` declaratively, while a `'naizo:fetch'` listener formats human-readable confirmation summaries.
   - _External map & multi-provider specifics:_ See [`skills/naizo/references/cookbook/external-libraries.md`](../skills/naizo/references/cookbook/external-libraries.md) and [`skills/naizo/references/cookbook/data-and-apis.md`](../skills/naizo/references/cookbook/data-and-apis.md) for `file://`-portable (`Origin: null`) OpenLayers setup and multi-provider CORS fallback chains.
 
-### Progressive-Disclosure Cookbook Guides ([`skills/naizo/references/cookbook/`](../skills/naizo/references/cookbook/))
+### Progressive-Disclosure Skill References & Cookbook Guides ([`skills/naizo/references/`](../skills/naizo/references/))
 
-To keep core `naizo.js` documentation universal and framework-free (`D45`, `D58`, `D65`), third-party library integrations, embedded media/motion/audio craft, dense form layouts, data/API flows, and CLI/testing pipelines live in 5 topic-domain Cookbook guides:
+To keep core `naizo.js` documentation universal, compact (`<= 24 KB` in `skills/naizo/SKILL.md`), and framework-free (`D45`, `D58`, `D65`), Tier-2 programmatic/HTTP references, starter HTML blueprints, and third-party/media/CLI integrations live in progressive-disclosure `skills/naizo/references/` files (bundled in `naizo-skill.tar.gz` and `naizo-skill.zip`):
 
-- **[`external-libraries.md`](../skills/naizo/references/cookbook/external-libraries.md)** – `naizo-ignore` frame vs. `data-naizo-strip` export contract across Tailwind Play CDN, Basecoat UI (`"theme": "system"` `.dark` sync & `.select` reset), Lucide icons, Mermaid, Prism/Highlight.js, Chart.js (`chart.update('none')`), `file://`-portable OpenLayers maps, PapaParse, and `canvas-confetti`.
-- **[`media-and-motion.md`](../skills/naizo/references/cookbook/media-and-motion.md)** – Self-contained inline `<svg>`, `data:image/*` assets, HiDPI `<canvas>` visuals, dual light/dark SVG favicons, `<g transform>` + `fill-box` SVG motion, static `<symbol>` vs. animated shapes, FLIP & beat completion, modular SVG avatars, and zero-asset Web Audio (`AudioContext`) sound FX & lookahead pentatonic music loops.
-- **[`forms-and-layouts.md`](../skills/naizo/references/cookbook/forms-and-layouts.md)** – Framework-free dense CSS Grid `min-width: 0` `<select>` containment, `field-sizing: fixed; resize: vertical` `<textarea>` alignment, empty/filled/clarified triage styling, drag-safe `<dialog naizo-ignore>` modals, and `naizo-pill-corner` / toast clearance.
-- **[`data-and-apis.md`](../skills/naizo/references/cookbook/data-and-apis.md)** – Offline drag-and-drop CSV `FileReader` + `rowHash` deduplication + 1-pass `Naizo.setList()`, Slack & Google Sheets TSV clipboard exporters, `Origin: null` multi-provider `Naizo.fetch()` chains (`D52`), declarative `naizo-get`/`naizo-post` webhooks, and `EC50` `#api-receipt` `#selector` rules.
-- **[`cli-and-testing.md`](../skills/naizo/references/cookbook/cli-and-testing.md)** – Quoted-attribute-safe Node.js & Python 3 surgical `#naizodb` CLI readers/writers (`EC60`/`EC62`), `gws` / CSV / `.xlsx` seeding pipelines, and real-browser Playwright verification (`pageerror`, `#__naizodb_host__` Shadow DOM, `Naizo.reset()`).
+- **[`advanced-api.md`](../skills/naizo/references/advanced-api.md)** – Complete Tier-2 opt-in attributes, synchronous `window.Naizo` API & FIFO `naizo:change` events, `#net` & CORS rules, and custom JS UI patterns (`slotSignature`, `deferPersist`, dynamic `<select>`, native `'change'` derivations).
+- **[`blueprints.md`](../skills/naizo/references/blueprints.md)** – Copy-ready starter HTML application blueprints (`starter`, `checklist`, `notes`, `inventory`, `weather`, and `option-lab`).
+- **[`cookbook/external-libraries.md`](../skills/naizo/references/cookbook/external-libraries.md)** – `naizo-ignore` frame vs. `data-naizo-strip` export contract across Tailwind Play CDN, Basecoat UI (`"theme": "system"` `.dark` sync & `.select` reset), Lucide icons, Mermaid, Prism/Highlight.js, Chart.js (`chart.update('none')`), `file://`-portable OpenLayers maps, PapaParse, and `canvas-confetti`.
+- **[`cookbook/media-and-motion.md`](../skills/naizo/references/cookbook/media-and-motion.md)** – Self-contained inline `<svg>`, `data:image/*` assets, HiDPI `<canvas>` visuals, dual light/dark SVG favicons, `<g transform>` + `fill-box` SVG motion, static `<symbol>` vs. animated shapes, FLIP & beat completion, modular SVG avatars, and zero-asset Web Audio (`AudioContext`) sound FX & lookahead pentatonic music loops.
+- **[`cookbook/forms-and-layouts.md`](../skills/naizo/references/cookbook/forms-and-layouts.md)** – Framework-free dense CSS Grid `min-width: 0` `<select>` containment, `field-sizing: fixed; resize: vertical` `<textarea>` alignment, empty/filled/clarified triage styling, drag-safe `<dialog naizo-ignore>` modals, and `naizo-pill-corner` / toast clearance.
+- **[`cookbook/data-and-apis.md`](../skills/naizo/references/cookbook/data-and-apis.md)** – Offline drag-and-drop CSV `FileReader` + `rowHash` deduplication + 1-pass `Naizo.setList()`, Slack & Google Sheets TSV clipboard exporters, `Origin: null` multi-provider `Naizo.fetch()` chains (`D52`), declarative `naizo-get`/`naizo-post` webhooks, and `EC50` `#api-receipt` `#selector` rules.
+- **[`cookbook/cli-and-testing.md`](../skills/naizo/references/cookbook/cli-and-testing.md)** – Quoted-attribute-safe Node.js & Python 3 surgical `#naizodb` CLI readers/writers (`EC60`/`EC62`), `gws` / CSV / `.xlsx` seeding pipelines, and real-browser Playwright verification (`pageerror`, `#__naizodb_host__` Shadow DOM, `Naizo.reset()`).
 
 ---
 
@@ -1394,23 +1396,25 @@ cat << 'EOF' > plan.html
 EOF
 ```
 
-### Workflow 5: Equipping AI Coding Agents with [`skills/naizo/SKILL.md`](../skills/naizo/SKILL.md)
+### Workflow 5: Equipping AI Coding Agents with [`skills/naizo/`](../skills/naizo/) (`SKILL.md` + `references/`)
 
-Install the distributable [`skills/naizo/SKILL.md`](../skills/naizo/SKILL.md) skill into any workspace via the GitHub CLI (`gh skill`), the npm Skills CLI (`npx skills`), or `curl` / `cp` so Claude Code, Antigravity, Cursor, GitHub Copilot, Gemini CLI, and Codex know how to author `naizo.js` applications and surgically update `#naizodb` on disk:
+Install the complete [`skills/naizo/`](../skills/naizo/) skill bundle (`SKILL.md`, [`references/advanced-api.md`](../skills/naizo/references/advanced-api.md), [`references/blueprints.md`](../skills/naizo/references/blueprints.md), and [`references/cookbook/*.md`](../skills/naizo/references/cookbook/)) into any workspace via the GitHub CLI (`gh skill`), the npm Skills CLI (`npx skills`), `curl` + `tar`, or a manual `.zip` download so Claude Code, Antigravity, Cursor, GitHub Copilot, Gemini CLI, and Codex know how to author `naizo.js` applications and surgically update `#naizodb` on disk:
 
 ```bash
-# 1. GitHub CLI (gh v2.90+ — installs from the latest published release)
+# 1. GitHub CLI (gh v2.90+ — installs full naizo/ bundle from the latest published release)
 gh skill install nickosh/naizo naizo
 
-# 2. npm Skills CLI (npx skills)
+# 2. npm Skills CLI (npx skills — installs full naizo/ bundle)
 npx skills add nickosh/naizo --skill naizo
 
-# 3. Direct curl / file copy (Antigravity, Cursor, Codex, Gemini CLI / Claude Code)
-mkdir -p .agents/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .agents/skills/naizo/SKILL.md
-mkdir -p .claude/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .claude/skills/naizo/SKILL.md
+# 3. Terminal curl + tar (zero CLI dependencies — Antigravity, Cursor, Codex, Gemini CLI / Claude Code)
+mkdir -p .agents/skills && curl -fsSL https://naizo.js.org/naizo-skill.tar.gz | tar -xz -C .agents/skills
+mkdir -p .claude/skills && curl -fsSL https://naizo.js.org/naizo-skill.tar.gz | tar -xz -C .claude/skills
 ```
 
-**Experimental / In-Development (`main` Branch):** To test unreleased features from `main` before the next tagged release is cut, pair the in-development `dist/naizo.js` bundle with the `@main` skill (note: `main` is under active development and may contain experimental or not-yet-released changes):
+- **4. Manual Download (no terminal required):** Download [`https://naizo.js.org/naizo-skill.zip`](https://naizo.js.org/naizo-skill.zip), unzip it, and copy the `naizo/` folder (`SKILL.md` + `references/`) into `.agents/skills/naizo/` or `.claude/skills/naizo/` (or globally into `~/.agents/skills/naizo/` or `~/.claude/skills/naizo/`).
+
+**Experimental / In-Development (`main` Branch):** To test unreleased features from `main` before the next tagged release is cut, pair the in-development `dist/naizo.js` bundle with the `@main` skill bundle (note: `main` is under active development and may contain experimental or not-yet-released changes):
 
 ```html
 <!-- In-development runtime directly from main (or local ./dist/naizo.js from a main checkout) -->
@@ -1418,10 +1422,10 @@ mkdir -p .claude/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .cl
 ```
 
 ```bash
-# In-development AI skill from main
+# In-development full naizo/ skill bundle from main
 gh skill install nickosh/naizo naizo@main
 npx skills add nickosh/naizo@main --skill naizo
-mkdir -p .agents/skills/naizo && curl -fsSL https://raw.githubusercontent.com/nickosh/naizo/main/skills/naizo/SKILL.md -o .agents/skills/naizo/SKILL.md
+mkdir -p .agents/skills && curl -fsSL https://codeload.github.com/nickosh/naizo/tar.gz/refs/heads/main | tar -xz --strip-components=2 -C .agents/skills naizo-main/skills/naizo
 ```
 
 ### Workflow 6: Interactive Option Explorer & Human Review Loop (`D45`)

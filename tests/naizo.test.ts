@@ -2405,7 +2405,10 @@ describe('naizo.js core runtime', () => {
     expect(skillMd).toContain('gh skill install nickosh/naizo naizo@main');
     expect(skillMd).toContain('npx skills add nickosh/naizo --skill naizo');
     expect(skillMd).toContain('npx skills add nickosh/naizo@main --skill naizo');
-    expect(skillMd).toContain('curl -fsSL https://naizo.js.org/SKILL.md');
+    expect(skillMd).toContain('curl -fsSL https://naizo.js.org/naizo-skill.tar.gz');
+    expect(skillMd).toContain('https://naizo.js.org/naizo-skill.zip');
+    expect(skillMd).toContain('codeload.github.com/nickosh/naizo/tar.gz/refs/heads/main');
+    expect(skillMd).not.toContain('curl -fsSL https://naizo.js.org/SKILL.md -o');
     expect(skillMd).toContain('https://cdn.jsdelivr.net/gh/nickosh/naizo@main/dist/naizo.js');
 
     // Both docs/USAGE.md and skills/naizo/SKILL.md must skip HTML comments / preceding raw-text blocks (EC60)
@@ -3575,6 +3578,15 @@ describe('naizo.js core runtime', () => {
     const claudeMd = readFileSync(resolve(process.cwd(), 'CLAUDE.md'), 'utf-8');
     const currentSiteHtml = readFileSync(resolve(process.cwd(), 'site/index.html'), 'utf-8');
     const skillMd = readFileSync(resolve(process.cwd(), 'skills/naizo/SKILL.md'), 'utf-8');
+    const advancedApiMd = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/advanced-api.md'),
+      'utf-8',
+    );
+    const blueprintsMd = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/blueprints.md'),
+      'utf-8',
+    );
+    const skillBundleMd = `${skillMd}\n${advancedApiMd}\n${blueprintsMd}`;
     const siteSkillMd = readFileSync(resolve(process.cwd(), 'site/SKILL.md'), 'utf-8');
     const llmsTxt = readFileSync(resolve(process.cwd(), 'site/llms.txt'), 'utf-8');
     const llmsFullTxt = readFileSync(resolve(process.cwd(), 'site/llms-full.txt'), 'utf-8');
@@ -3590,7 +3602,7 @@ describe('naizo.js core runtime', () => {
       productMd,
       agentsMd,
       currentSiteHtml,
-      skillMd,
+      skillBundleMd,
       llmsTxt,
       llmsFullTxt,
     ]) {
@@ -3671,16 +3683,18 @@ describe('naizo.js core runtime', () => {
 
     // M15.2: Tier-2 & Tier-3 cover two-tier 3-way list merge, in-place list reconciliation,
     // live malformed-JSON protection, rename-friendly wrong-file guard, & O(1) read-only view semantics
-    for (const techSurface of [productMd, usageMd, agentsMd, skillMd, llmsTxt, llmsFullTxt]) {
-      expect(techSurface).toContain('Path A');
-      expect(techSurface).toContain('Path B');
+    for (const maintainerTechSurface of [productMd, usageMd, agentsMd, llmsTxt, llmsFullTxt]) {
+      expect(maintainerTechSurface).toContain('Path A');
+      expect(maintainerTechSurface).toContain('Path B');
+    }
+    for (const techSurface of [productMd, usageMd, agentsMd, skillBundleMd, llmsTxt, llmsFullTxt]) {
       expect(techSurface).toContain('naizodb_disk_hash_');
       expect(techSurface).toContain('naizodb_raw_backup_');
       expect(techSurface).toContain('activeElement');
       expect(techSurface).toContain('suggestedName');
       expect(techSurface).toContain('mtime');
     }
-    for (const devAiSurface of [usageMd, agentsMd, skillMd, llmsTxt, llmsFullTxt]) {
+    for (const devAiSurface of [usageMd, agentsMd, skillBundleMd, llmsTxt, llmsFullTxt]) {
       expect(devAiSurface).toContain('read-only');
       expect(devAiSurface).toContain('`db`');
       expect(devAiSurface).toContain('naizodb_backup_');
@@ -3694,7 +3708,7 @@ describe('naizo.js core runtime', () => {
     expect(usageMd).toContain('#__naizodb_styles__');
     expect(usageMd).toContain('console.warn');
     expect(usageMd).toContain('NaizoBatchOptions');
-    for (const aiSurface of [agentsMd, skillMd, llmsTxt, llmsFullTxt]) {
+    for (const aiSurface of [agentsMd, skillBundleMd, llmsTxt, llmsFullTxt]) {
       expect(aiSurface).toContain('when the user asks to hide the Status Pill');
       expect(aiSurface).toContain('await Naizo.link()');
       expect(aiSurface).toContain('<template naizo-template>');
@@ -3703,7 +3717,7 @@ describe('naizo.js core runtime', () => {
       expect(aiSurface).toContain('DOMContentLoaded');
       expect(aiSurface).toContain('"theme": "system"');
     }
-    for (const patternSurface of [usageMd, skillMd, llmsFullTxt]) {
+    for (const patternSurface of [usageMd, skillBundleMd, llmsFullTxt]) {
       expect(patternSurface).toContain('naizo-tab');
       expect(patternSurface).toContain('naizo-panel');
       expect(patternSurface).toContain('naizo-text');
@@ -3853,7 +3867,7 @@ describe('naizo.js core runtime', () => {
       readmeMd,
       usageMd,
       currentSiteHtml,
-      skillMd,
+      skillBundleMd,
       llmsTxt,
       llmsFullTxt,
     ]) {
@@ -10184,13 +10198,19 @@ describe('naizo.js core runtime', () => {
     ]) {
       expect(usageMd).toContain(`window.addEventListener('naizo:hydrate', ${fnName});`);
     }
+    const advancedApiMd = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/advanced-api.md'),
+      'utf-8',
+    );
     expect(usageMd).toContain('.tabs-root:has(');
-    expect(skillMd).toContain('fromIndex?, toIndex?');
+    expect(advancedApiMd).toContain('fromIndex?, toIndex?');
     expect(llmsFullTxt).toContain('fromIndex?, toIndex?');
     expect(llmsTxt).toContain('fromIndex?, toIndex?');
     expect(readmeMd).toContain('<html lang="en" naizo-id="launch-plan">');
     expect(readmeMd).toContain('<template naizo-template>');
     expect(publishingMd).toContain('/references/cookbook/*.md');
+    expect(publishingMd).toContain('/naizo-skill.tar.gz');
+    expect(publishingMd).toContain('/naizo-skill.zip');
   });
 
   it('fences stale executeFetch, writeToDisk loops, mid-write streams, connectOrResumeDisk prompts, cold IDB vs manual links, and unlink IDB keys via unified initEpoch & isCurrentHandle guards (M19.4, D61, EC11, EC36, EC50, EC62, EC63)', async () => {
@@ -11212,6 +11232,140 @@ describe('naizo.js core runtime', () => {
       document.documentElement.removeAttribute('data-naizo-manual');
       window.Naizo = Naizo;
       window.NaizoDB = NaizoDB;
+    }
+  });
+
+  it('validates M18.3 SKILL.md byte budget (<= 24 KB), maintainer-jargon cleanup, references/advanced-api.md + blueprints.md extraction, and naizo-skill.{tar.gz,zip} Pages archive staging & full-bundle install docs (M18.3, D11, D32, D46, D48, D58, D60, D65)', () => {
+    const skillRoot = resolve(process.cwd(), 'skills/naizo');
+    const skillMd = readFileSync(join(skillRoot, 'SKILL.md'), 'utf-8');
+    const advancedApiMd = readFileSync(join(skillRoot, 'references/advanced-api.md'), 'utf-8');
+    const blueprintsMd = readFileSync(join(skillRoot, 'references/blueprints.md'), 'utf-8');
+    const ciYml = readFileSync(resolve(process.cwd(), '.github/workflows/ci.yml'), 'utf-8');
+    const releaseYml = readFileSync(
+      resolve(process.cwd(), '.github/workflows/release.yml'),
+      'utf-8',
+    );
+    const readmeMd = readFileSync(resolve(process.cwd(), 'README.md'), 'utf-8');
+    const currentSiteHtml = readFileSync(resolve(process.cwd(), 'site/index.html'), 'utf-8');
+    const usageMd = readFileSync(resolve(process.cwd(), 'docs/USAGE.md'), 'utf-8');
+    const publishingMd = readFileSync(resolve(process.cwd(), 'docs/PUBLISHING.md'), 'utf-8');
+    const llmsTxt = readFileSync(resolve(process.cwd(), 'site/llms.txt'), 'utf-8');
+    const llmsFullTxt = readFileSync(resolve(process.cwd(), 'site/llms-full.txt'), 'utf-8');
+
+    // 1. Progressive-disclosure token diet & consumer prose hygiene
+    const skillBytes = Buffer.byteLength(skillMd, 'utf8');
+    expect(skillBytes).toBeGreaterThan(12_000);
+    expect(skillBytes).toBeLessThanOrEqual(24_000);
+
+    for (const consumerSkillSurface of [skillMd, advancedApiMd, blueprintsMd]) {
+      expect(consumerSkillSurface).not.toMatch(/\b(?:D|EC)\d{2}\b/);
+    }
+    expect(skillMd).not.toContain('itemDataMap');
+    expect(skillMd).not.toContain('createWritable()');
+    expect(skillMd).not.toContain('fnv1a:');
+
+    // 2. Router links & symlink-free skills/naizo/ tree
+    const assertNoSymlinks = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        const st = lstatSync(full);
+        expect(st.isSymbolicLink(), `Expected no symlink at ${full}`).toBe(false);
+        if (st.isDirectory()) assertNoSymlinks(full);
+      }
+    };
+    assertNoSymlinks(skillRoot);
+
+    for (const refRel of ['references/advanced-api.md', 'references/blueprints.md']) {
+      expect(skillMd).toContain(`(${refRel})`);
+      expect(skillMd).toContain(`https://naizo.js.org/${refRel}`);
+      expect(llmsTxt).toContain(`https://naizo.js.org/${refRel}`);
+      expect(llmsFullTxt).toContain(`https://naizo.js.org/${refRel}`);
+      expect(currentSiteHtml).toContain(`./${refRel}`);
+      expect(usageMd).toContain(`(../skills/naizo/${refRel})`);
+    }
+    for (const bpName of ['starter', 'checklist', 'notes', 'inventory', 'weather', 'option-lab']) {
+      expect(blueprintsMd).toContain(`## `);
+      expect(blueprintsMd).toContain(`\`${bpName}\``);
+    }
+
+    // 3. Full-bundle install guidance across all surfaces (zero single-file curl -o SKILL.md)
+    expect(currentSiteHtml).toContain('href="./naizo-skill.zip" download');
+    for (const installDoc of [readmeMd, currentSiteHtml, usageMd, skillMd, llmsTxt, llmsFullTxt]) {
+      expect(installDoc).toContain('https://naizo.js.org/naizo-skill.tar.gz');
+      expect(installDoc).toContain('naizo-skill.zip');
+      expect(installDoc).toContain('codeload.github.com/nickosh/naizo/tar.gz/refs/heads/main');
+      expect(installDoc).not.toContain('naizo.js.org/SKILL.md -o');
+      expect(installDoc).not.toContain(
+        'raw.githubusercontent.com/nickosh/naizo/main/skills/naizo/SKILL.md',
+      );
+    }
+    expect(publishingMd).not.toContain('naizo.js.org/SKILL.md -o');
+
+    // 4. CI workflow archive staging & OIDC release.yml isolation
+    expect(ciYml).toContain('COPYFILE_DISABLE=1 tar -czf _site/naizo-skill.tar.gz -C skills naizo');
+    expect(ciYml).toContain('(cd skills && zip -qr ../_site/naizo-skill.zip naizo)');
+    expect(releaseYml).not.toContain('naizo-skill');
+
+    // 5. Real staging + tar.gz & .zip extraction verification
+    const tmpRoot = mkdtempSync(join(tmpdir(), 'naizo-m18-3-bundle-'));
+    try {
+      const stagedDir = join(tmpRoot, '_site');
+      const untarDir = join(tmpRoot, 'untar');
+      const unzipDir = join(tmpRoot, 'unzip');
+      execFileSync('mkdir', ['-p', stagedDir, untarDir, unzipDir]);
+
+      const siteSrcDir = resolve(process.cwd(), 'site');
+      const skillsParentDir = resolve(process.cwd(), 'skills');
+      if (process.platform === 'win32') {
+        cpSync(siteSrcDir, stagedDir, { recursive: true, dereference: true });
+      } else {
+        execFileSync('cp', ['-RL', `${siteSrcDir}/.`, `${stagedDir}/`]);
+      }
+
+      const tarPath = join(stagedDir, 'naizo-skill.tar.gz');
+      const zipPath = join(stagedDir, 'naizo-skill.zip');
+      execFileSync('tar', ['-czf', tarPath, '-C', skillsParentDir, 'naizo'], {
+        env: { ...process.env, COPYFILE_DISABLE: '1' },
+      });
+      execFileSync('zip', ['-qr', zipPath, 'naizo'], { cwd: skillsParentDir });
+
+      execFileSync('tar', ['-xzf', tarPath, '-C', untarDir]);
+      execFileSync('python3', ['-m', 'zipfile', '-e', zipPath, unzipDir]);
+
+      const expectedBundleRelFiles = [
+        'SKILL.md',
+        'references/advanced-api.md',
+        'references/blueprints.md',
+        'references/cookbook/external-libraries.md',
+        'references/cookbook/media-and-motion.md',
+        'references/cookbook/forms-and-layouts.md',
+        'references/cookbook/data-and-apis.md',
+        'references/cookbook/cli-and-testing.md',
+      ];
+
+      for (const rel of expectedBundleRelFiles) {
+        const expectedText = readFileSync(join(skillRoot, rel), 'utf-8');
+        if (rel !== 'SKILL.md') {
+          expect(readFileSync(join(stagedDir, rel), 'utf-8')).toBe(expectedText);
+        } else {
+          expect(readFileSync(join(stagedDir, 'SKILL.md'), 'utf-8')).toBe(expectedText);
+        }
+        expect(readFileSync(join(untarDir, 'naizo', rel), 'utf-8')).toBe(expectedText);
+        expect(readFileSync(join(unzipDir, 'naizo', rel), 'utf-8')).toBe(expectedText);
+      }
+
+      // Ensure zero AppleDouble ._* metadata files leaked into the tarball
+      const checkNoAppleDouble = (dir: string) => {
+        for (const entry of readdirSync(dir)) {
+          expect(entry.startsWith('._'), `Unexpected AppleDouble file ${entry}`).toBe(false);
+          const full = join(dir, entry);
+          if (lstatSync(full).isDirectory()) checkNoAppleDouble(full);
+        }
+      };
+      checkNoAppleDouble(untarDir);
+      checkNoAppleDouble(unzipDir);
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
 });

@@ -195,25 +195,27 @@ Both CDNs serve the published `naizojs` npm package (`@latest` follows new relea
 
 ## AI Agent Skill (`skills/naizo/SKILL.md`)
 
-Want your AI coding agent (Claude Code, Antigravity, Cursor, GitHub Copilot, Gemini CLI, or Codex) to automatically generate self-saving `naizo.js` HTML apps and co-edit `#naizodb` on disk? Install [`skills/naizo/SKILL.md`](skills/naizo/SKILL.md) via `gh skill`, `npx skills`, or `curl`:
+Want your AI coding agent (Claude Code, Antigravity, Cursor, GitHub Copilot, Gemini CLI, or Codex) to automatically generate self-saving `naizo.js` HTML apps and co-edit `#naizodb` on disk? Install the complete `naizo/` skill bundle ([`skills/naizo/SKILL.md`](skills/naizo/SKILL.md) + [`skills/naizo/references/`](skills/naizo/references/)) using any of these four methods:
 
 ```bash
-# 1. GitHub CLI (gh v2.90+ — installs from the latest published release)
+# 1. GitHub CLI (gh v2.90+ — installs full naizo/ bundle from the latest published release)
 gh skill install nickosh/naizo naizo
 
-# 2. npm Skills CLI (npx skills)
+# 2. npm Skills CLI (npx skills — installs full naizo/ bundle)
 npx skills add nickosh/naizo --skill naizo
 
-# 3. Direct curl (no CLI required — Antigravity, Cursor, Codex, Gemini CLI / Claude Code)
-mkdir -p .agents/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .agents/skills/naizo/SKILL.md
-mkdir -p .claude/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .claude/skills/naizo/SKILL.md
+# 3. Terminal curl + tar (zero CLI dependencies — Antigravity, Cursor, Codex, Gemini CLI / Claude Code)
+mkdir -p .agents/skills && curl -fsSL https://naizo.js.org/naizo-skill.tar.gz | tar -xz -C .agents/skills
+mkdir -p .claude/skills && curl -fsSL https://naizo.js.org/naizo-skill.tar.gz | tar -xz -C .claude/skills
 ```
 
-Installing via `gh skill` or `npx skills` also bundles five topic-domain **Cookbook guides** ([`skills/naizo/references/cookbook/`](skills/naizo/references/cookbook/)) — covering external libraries & clean HTML export (`external-libraries.md`), self-contained media, motion & procedural audio/music (`media-and-motion.md`), dense forms, triage states & `<dialog>` modals (`forms-and-layouts.md`), offline CSV import & live APIs (`data-and-apis.md`), and surgical CLI pipelines & Playwright verification (`cli-and-testing.md`) — loaded by your agent only when needed.
+- **4. Manual Download (no terminal required):** Download **[`naizo-skill.zip`](https://naizo.js.org/naizo-skill.zip)**, unzip it, and place the `naizo/` folder (`SKILL.md` + `references/`) into your project's `.agents/skills/naizo/` or `.claude/skills/naizo/` directory (or globally into `~/.agents/skills/naizo/` or `~/.claude/skills/naizo/`).
+
+The bundle keeps `SKILL.md` compact (`~21 KB`, focused on the Zero-JS Golden Path) and loads progressive-disclosure references only when needed: [`advanced-api.md`](skills/naizo/references/advanced-api.md), [`blueprints.md`](skills/naizo/references/blueprints.md), and five topic-domain **Cookbook guides** ([`skills/naizo/references/cookbook/`](skills/naizo/references/cookbook/) — `external-libraries.md`, `media-and-motion.md`, `forms-and-layouts.md`, `data-and-apis.md`, and `cli-and-testing.md`).
 
 ### Experimental / In-Development (`main` Branch)
 
-To preview unreleased features on `main` before the next tagged release is published, pair the in-development `dist/naizo.js` bundle with the `@main` skill (note: `main` is under active development and may contain experimental or not-yet-released changes):
+To preview unreleased features on `main` before the next tagged release is published, pair the in-development `dist/naizo.js` bundle with the `@main` skill bundle (note: `main` is under active development and may contain experimental or not-yet-released changes):
 
 ```html
 <!-- In-development runtime directly from main (or local ./dist/naizo.js from a main checkout) -->
@@ -221,10 +223,10 @@ To preview unreleased features on `main` before the next tagged release is publi
 ```
 
 ```bash
-# In-development AI skill from main
+# In-development full naizo/ skill bundle from main
 gh skill install nickosh/naizo naizo@main
 npx skills add nickosh/naizo@main --skill naizo
-mkdir -p .agents/skills/naizo && curl -fsSL https://raw.githubusercontent.com/nickosh/naizo/main/skills/naizo/SKILL.md -o .agents/skills/naizo/SKILL.md
+mkdir -p .agents/skills && curl -fsSL https://codeload.github.com/nickosh/naizo/tar.gz/refs/heads/main | tar -xz --strip-components=2 -C .agents/skills naizo-main/skills/naizo
 ```
 
 ---

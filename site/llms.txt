@@ -60,8 +60,10 @@ In Japanese, **naizō (ないぞう)** means both **内蔵 (built-in / housed wi
 ## AI Agent & LLM Documentation Endpoints
 
 - [Complete Single-File Documentation & Templates (`/llms-full.txt`)](https://naizo.js.org/llms-full.txt): Full authoring guide, 9 Golden Rules, HTML5 UI patterns `(a)`–`(g)`, API reference, surgical disk-edit script, and starter HTML templates in one file.
-- [Installable AI Agent Skill (`/SKILL.md`)](https://naizo.js.org/SKILL.md): Distributable skill for Claude Code, Antigravity, Cursor, Copilot, Codex, and Gemini CLI (`gh skill install nickosh/naizo naizo` or `npx skills add nickosh/naizo --skill naizo`, bundling `references/cookbook/*.md`; for experimental in-development `main`, pair `https://cdn.jsdelivr.net/gh/nickosh/naizo@main/dist/naizo.js` with `gh skill install nickosh/naizo naizo@main` or `npx skills add nickosh/naizo@main --skill naizo`).
-- Progressive-Disclosure Cookbook Guides (`/references/cookbook/`, load on demand only when relevant):
+- [Installable AI Agent Skill (`/SKILL.md`)](https://naizo.js.org/SKILL.md): Distributable skill for Claude Code, Antigravity, Cursor, Copilot, Codex, and Gemini CLI (`gh skill install nickosh/naizo naizo`, `npx skills add nickosh/naizo --skill naizo`, `mkdir -p .agents/skills && curl -fsSL https://naizo.js.org/naizo-skill.tar.gz | tar -xz -C .agents/skills`, or manual download `https://naizo.js.org/naizo-skill.zip`; for experimental in-development `main`, pair `https://cdn.jsdelivr.net/gh/nickosh/naizo@main/dist/naizo.js` with `gh skill install nickosh/naizo naizo@main`, `npx skills add nickosh/naizo@main --skill naizo`, or `codeload.github.com/nickosh/naizo/tar.gz/refs/heads/main`).
+- Progressive-Disclosure Skill References (`/references/`, load on demand only when relevant):
+  - [Tier-2 Advanced API, HTTP Client, & Custom JS Patterns](https://naizo.js.org/references/advanced-api.md)
+  - [Starter HTML Application Blueprints (`starter`, `checklist`, `notes`, `inventory`, `weather`, `option-lab`)](https://naizo.js.org/references/blueprints.md)
   - [External Libraries & Clean HTML Export (`naizo-ignore` vs. `data-naizo-strip`)](https://naizo.js.org/references/cookbook/external-libraries.md)
   - [Self-Contained Media, Expressive Visuals, Motion, & Procedural Audio](https://naizo.js.org/references/cookbook/media-and-motion.md)
   - [Dense Multi-Column Forms, Triage States, `<dialog>` Modals, & Pill Clearance](https://naizo.js.org/references/cookbook/forms-and-layouts.md)

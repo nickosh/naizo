@@ -109,6 +109,8 @@ jobs:
           cp -R examples _site/
           sed -e 's#\.\./dist/#./dist/#g' -e 's#\.\./examples/#./examples/#g' site/index.html > _site/index.html
           cp dist/naizo.js dist/naizo.min.js _site/dist/
+          COPYFILE_DISABLE=1 tar -czf _site/naizo-skill.tar.gz -C skills naizo
+          (cd skills && zip -qr ../_site/naizo-skill.zip naizo)
           touch _site/.nojekyll
 
       - name: Record GitHub Pages source summary
