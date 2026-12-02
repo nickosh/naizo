@@ -6102,13 +6102,13 @@ describe('naizo.js core runtime', () => {
     }
   });
 
-  it('validates M14.1 progressive-disclosure cookbook guides (skills/naizo/references/cookbook/*.md), SKILL.md router links, symlink-free skills/naizo/, and site/references staging (M14.1, D46, D58)', () => {
+  it('validates M14.1 & M18.2 progressive-disclosure domain cookbook guides (skills/naizo/references/cookbook/*.md), SKILL.md router links, symlink-free skills/naizo/, and site/references staging (M14.1, M18.2, D46, D58, D65)', () => {
     const cookbookFiles = [
-      'basecoat-ui-and-dense-forms.md',
-      'third-party-dom-and-export.md',
-      'maps-and-live-apis.md',
-      'audio-motion-and-svg-avatars.md',
-      'data-ingestion-export-and-testing.md',
+      'external-libraries.md',
+      'media-and-motion.md',
+      'forms-and-layouts.md',
+      'data-and-apis.md',
+      'cli-and-testing.md',
     ] as const;
 
     const skillRoot = resolve(process.cwd(), 'skills/naizo');
@@ -6127,30 +6127,18 @@ describe('naizo.js core runtime', () => {
     };
     assertNoSymlinks(skillRoot);
 
-    // 2. All 5 positive-first cookbook guides exist and include working patterns + Pitfalls to Avoid & Why
+    // 2. All 5 topic-domain cookbook guides exist and include working patterns + Pitfalls to Avoid & Why
     const actualCookbookFiles = readdirSync(cookbookDir)
       .filter((f) => f.endsWith('.md'))
       .sort();
     expect(actualCookbookFiles).toEqual([...cookbookFiles].sort());
 
     const guideContents: Record<(typeof cookbookFiles)[number], string> = {
-      'basecoat-ui-and-dense-forms.md': readFileSync(
-        join(cookbookDir, 'basecoat-ui-and-dense-forms.md'),
-        'utf-8',
-      ),
-      'third-party-dom-and-export.md': readFileSync(
-        join(cookbookDir, 'third-party-dom-and-export.md'),
-        'utf-8',
-      ),
-      'maps-and-live-apis.md': readFileSync(join(cookbookDir, 'maps-and-live-apis.md'), 'utf-8'),
-      'audio-motion-and-svg-avatars.md': readFileSync(
-        join(cookbookDir, 'audio-motion-and-svg-avatars.md'),
-        'utf-8',
-      ),
-      'data-ingestion-export-and-testing.md': readFileSync(
-        join(cookbookDir, 'data-ingestion-export-and-testing.md'),
-        'utf-8',
-      ),
+      'external-libraries.md': readFileSync(join(cookbookDir, 'external-libraries.md'), 'utf-8'),
+      'media-and-motion.md': readFileSync(join(cookbookDir, 'media-and-motion.md'), 'utf-8'),
+      'forms-and-layouts.md': readFileSync(join(cookbookDir, 'forms-and-layouts.md'), 'utf-8'),
+      'data-and-apis.md': readFileSync(join(cookbookDir, 'data-and-apis.md'), 'utf-8'),
+      'cli-and-testing.md': readFileSync(join(cookbookDir, 'cli-and-testing.md'), 'utf-8'),
     };
 
     for (const file of cookbookFiles) {
@@ -6159,45 +6147,49 @@ describe('naizo.js core runtime', () => {
       expect(text).toContain('Pitfalls to Avoid & Why');
     }
 
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('basecoat-css');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('"theme": "system"');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('min-width: 0;');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('field-sizing: fixed;');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('resize: vertical;');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('data-filled');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('<dialog');
-    expect(guideContents['basecoat-ui-and-dense-forms.md']).toContain('naizo-ignore');
+    expect(guideContents['external-libraries.md']).toContain('data-naizo-strip');
+    expect(guideContents['external-libraries.md']).toContain('tailwindcss');
+    expect(guideContents['external-libraries.md']).toContain('basecoat-css');
+    expect(guideContents['external-libraries.md']).toContain('"theme": "system"');
+    expect(guideContents['external-libraries.md']).toContain('lucide');
+    expect(guideContents['external-libraries.md']).toContain('mermaid');
+    expect(guideContents['external-libraries.md']).toContain('confetti.create');
+    expect(guideContents['external-libraries.md']).toContain("update('none')");
+    expect(guideContents['external-libraries.md']).toContain('ol@v10.8.0');
 
-    expect(guideContents['third-party-dom-and-export.md']).toContain('data-naizo-strip');
-    expect(guideContents['third-party-dom-and-export.md']).toContain('tailwindcss');
-    expect(guideContents['third-party-dom-and-export.md']).toContain('lucide');
-    expect(guideContents['third-party-dom-and-export.md']).toContain('mermaid');
-    expect(guideContents['third-party-dom-and-export.md']).toContain('confetti.create');
-    expect(guideContents['third-party-dom-and-export.md']).toContain("update('none')");
+    expect(guideContents['media-and-motion.md']).toContain('devicePixelRatio');
+    expect(guideContents['media-and-motion.md']).toContain('data:image/svg+xml');
+    expect(guideContents['media-and-motion.md']).toContain('transform-box: fill-box');
+    expect(guideContents['media-and-motion.md']).toContain('transform-origin: center');
+    expect(guideContents['media-and-motion.md']).toContain('<symbol');
+    expect(guideContents['media-and-motion.md']).toContain('clipPath');
+    expect(guideContents['media-and-motion.md']).toContain('translate3d');
+    expect(guideContents['media-and-motion.md']).toContain('AudioContext');
+    expect(guideContents['media-and-motion.md']).toContain('PENTATONIC_CHORDS');
+    expect(guideContents['media-and-motion.md']).toContain('toggleAmbientMusic');
+    expect(guideContents['media-and-motion.md']).toContain('drop-shadow');
 
-    expect(guideContents['maps-and-live-apis.md']).toContain('ol@v10.8.0');
-    expect(guideContents['maps-and-live-apis.md']).toContain('data-naizo-strip');
-    expect(guideContents['maps-and-live-apis.md']).toContain('Naizo.fetch(');
-    expect(guideContents['maps-and-live-apis.md']).toContain("Naizo.setList('route', [])");
+    expect(guideContents['forms-and-layouts.md']).toContain('min-width: 0;');
+    expect(guideContents['forms-and-layouts.md']).toContain('field-sizing: fixed;');
+    expect(guideContents['forms-and-layouts.md']).toContain('resize: vertical;');
+    expect(guideContents['forms-and-layouts.md']).toContain('data-filled');
+    expect(guideContents['forms-and-layouts.md']).toContain('<dialog');
+    expect(guideContents['forms-and-layouts.md']).toContain('naizo-ignore');
+    expect(guideContents['forms-and-layouts.md']).toContain('naizo-pill-corner');
 
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('transform-box: fill-box');
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('transform-origin: center');
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('<symbol');
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('clipPath');
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('translate3d');
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('AudioContext');
-    expect(guideContents['audio-motion-and-svg-avatars.md']).toContain('drop-shadow');
+    expect(guideContents['data-and-apis.md']).toContain('papaparse');
+    expect(guideContents['data-and-apis.md']).toContain('rowHash');
+    expect(guideContents['data-and-apis.md']).toContain('Naizo.setList(');
+    expect(guideContents['data-and-apis.md']).toContain('Naizo.fetch(');
+    expect(guideContents['data-and-apis.md']).toContain("Naizo.setList('route', [])");
 
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('papaparse');
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('rowHash');
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('Naizo.setList(');
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('gws sheets');
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('\\u003c');
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('@playwright/test');
-    expect(guideContents['data-ingestion-export-and-testing.md']).toContain('Naizo.reset()');
+    expect(guideContents['cli-and-testing.md']).toContain('gws sheets');
+    expect(guideContents['cli-and-testing.md']).toContain('\\u003c');
+    expect(guideContents['cli-and-testing.md']).toContain('@playwright/test');
+    expect(guideContents['cli-and-testing.md']).toContain('Naizo.reset()');
 
     // 3. Verify progressive-disclosure router links in SKILL.md, USAGE.md, README.md, llms.txt, and llms-full.txt,
-    // and confirm core docs trimmed OpenLayers specifics in favor of maps-and-live-apis.md
+    // and confirm core docs trimmed OpenLayers specifics in favor of external-libraries.md & data-and-apis.md
     const skillMd = readFileSync(join(skillRoot, 'SKILL.md'), 'utf-8');
     const usageMd = readFileSync(resolve(process.cwd(), 'docs/USAGE.md'), 'utf-8');
     const readmeMd = readFileSync(resolve(process.cwd(), 'README.md'), 'utf-8');
@@ -7605,14 +7597,18 @@ describe('naizo.js core runtime', () => {
     }
   });
 
-  it('enforces M15.2 Chromium <select> & .kpi-card CSS invariants across site/index.html, examples/*.html, and basecoat-ui-and-dense-forms.md, plus versionless contributor and test labels (M15.2, D01, D33, D59, EC61)', () => {
+  it('enforces M15.2 Chromium <select> & .kpi-card CSS invariants across site/index.html, examples/*.html, external-libraries.md, and forms-and-layouts.md, plus versionless contributor and test labels (M15.2, M18.2, D01, D33, D59, D65, EC61)', () => {
     const currentSiteHtml = readFileSync(resolve(process.cwd(), 'site/index.html'), 'utf-8');
     const currentInventoryHtml = readFileSync(
       resolve(process.cwd(), 'examples/inventory.html'),
       'utf-8',
     );
-    const basecoatCookbook = readFileSync(
-      resolve(process.cwd(), 'skills/naizo/references/cookbook/basecoat-ui-and-dense-forms.md'),
+    const externalLibsCookbook = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/cookbook/external-libraries.md'),
+      'utf-8',
+    );
+    const formsCookbook = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/cookbook/forms-and-layouts.md'),
       'utf-8',
     );
     const agentsMd = readFileSync(resolve(process.cwd(), 'AGENTS.md'), 'utf-8');
@@ -7664,11 +7660,11 @@ describe('naizo.js core runtime', () => {
     expect(currentInventoryHtml).toMatch(
       /\.kpi-card\s*\{\s*display:\s*flex;\s*flex-direction:\s*column;\s*justify-content:\s*space-between;\s*\}/,
     );
-    expect(basecoatCookbook).toMatch(
+    expect(externalLibsCookbook).toMatch(
       /\.select\s*\{\s*appearance:\s*none;\s*-webkit-appearance:\s*none;\s*\}/,
     );
-    expect(basecoatCookbook).toContain('display: block');
-    expect(basecoatCookbook).toContain('-webkit-appearance: none');
+    expect(externalLibsCookbook).toContain('-webkit-appearance: none');
+    expect(formsCookbook).toContain('display: block');
 
     // 3. Versionless contributor & test labels (D01, D33, EC61)
     const hardcodedTag = `v${'0.1.0'}`;
@@ -8261,15 +8257,12 @@ describe('naizo.js core runtime', () => {
 
     try {
       // 1. Cookbook surgical CLI snippets also enforce comment- & rawtext-safe matching
-      const ingestionCookbook = readFileSync(
-        resolve(
-          process.cwd(),
-          'skills/naizo/references/cookbook/data-ingestion-export-and-testing.md',
-        ),
+      const cliCookbook = readFileSync(
+        resolve(process.cwd(), 'skills/naizo/references/cookbook/cli-and-testing.md'),
         'utf-8',
       );
-      expect(ingestionCookbook).toContain('<!---?>|<!--[');
-      expect(ingestionCookbook).toContain('db_re.finditer(html)');
+      expect(cliCookbook).toContain('<!---?>|<!--[');
+      expect(cliCookbook).toContain('db_re.finditer(html)');
 
       // 2. EC28 Cancel in Naizo.link() sets 'Target file lacks #naizodb' WITHOUT saving fileHandle to IDB or marking linked
       document.documentElement.setAttribute('naizo-id', 'm15-3-scanner-ec28');
@@ -9473,11 +9466,11 @@ describe('naizo.js core runtime', () => {
     expect(rawSiteHtml).toContain('<code>main</code>');
     expect(rawSiteHtml).not.toContain("addEventListener('naizo:item'");
     expect(rawSiteHtml).toContain('https://github.com/nickosh/naizo/blob/main/docs/USAGE.md');
-    expect(rawSiteHtml).toContain('./references/cookbook/basecoat-ui-and-dense-forms.md');
-    expect(rawSiteHtml).toContain('./references/cookbook/third-party-dom-and-export.md');
-    expect(rawSiteHtml).toContain('./references/cookbook/maps-and-live-apis.md');
-    expect(rawSiteHtml).toContain('./references/cookbook/audio-motion-and-svg-avatars.md');
-    expect(rawSiteHtml).toContain('./references/cookbook/data-ingestion-export-and-testing.md');
+    expect(rawSiteHtml).toContain('./references/cookbook/external-libraries.md');
+    expect(rawSiteHtml).toContain('./references/cookbook/media-and-motion.md');
+    expect(rawSiteHtml).toContain('./references/cookbook/forms-and-layouts.md');
+    expect(rawSiteHtml).toContain('./references/cookbook/data-and-apis.md');
+    expect(rawSiteHtml).toContain('./references/cookbook/cli-and-testing.md');
     expect(rawSiteHtml).toMatch(/\.task-title-label\s*\{[\s\S]*?min-width:\s*0;/);
     expect(rawStarterHtml).toMatch(/\.item-task\s*\{[\s\S]*?min-width:\s*0;/);
     expect(rawChecklistHtml).toMatch(/\.check-task\s*\{[\s\S]*?min-width:\s*0;/);
@@ -9944,16 +9937,13 @@ describe('naizo.js core runtime', () => {
     }
   });
 
-  it('verifies M19.3 maps-and-live-apis.md #api-receipt routing, quoted-attribute-safe Node.js & Python 3 surgical #naizodb CLI regexes, and three-tier documentation & publishing sync (M19.3, D46, D51, D53, D58, D60, EC50, EC59, EC60, EC62)', async () => {
-    const mapsCookbook = readFileSync(
-      resolve(process.cwd(), 'skills/naizo/references/cookbook/maps-and-live-apis.md'),
+  it('verifies M19.3 & M18.2 data-and-apis.md #api-receipt routing, cli-and-testing.md quoted-attribute-safe Node.js & Python 3 surgical #naizodb CLI regexes, and three-tier documentation & publishing sync (M19.3, M18.2, D46, D51, D53, D58, D60, D65, EC50, EC59, EC60, EC62)', async () => {
+    const dataApisCookbook = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/cookbook/data-and-apis.md'),
       'utf-8',
     );
-    const ingestionCookbook = readFileSync(
-      resolve(
-        process.cwd(),
-        'skills/naizo/references/cookbook/data-ingestion-export-and-testing.md',
-      ),
+    const cliTestingCookbook = readFileSync(
+      resolve(process.cwd(), 'skills/naizo/references/cookbook/cli-and-testing.md'),
       'utf-8',
     );
     const usageMd = readFileSync(resolve(process.cwd(), 'docs/USAGE.md'), 'utf-8');
@@ -9964,9 +9954,9 @@ describe('naizo.js core runtime', () => {
     const publishingMd = readFileSync(resolve(process.cwd(), 'docs/PUBLISHING.md'), 'utf-8');
 
     // 1. Cookbook #api-receipt omits naizo-ignore (EC50) and routes declarative naizo-post without latching #net Red
-    expect(mapsCookbook).toContain('<p id="api-receipt">Ready to sync.</p>');
-    expect(mapsCookbook).not.toContain('<p id="api-receipt" naizo-ignore>');
-    expect(mapsCookbook).toContain('Target selector "#api-receipt" matched no elements');
+    expect(dataApisCookbook).toContain('<p id="api-receipt">Ready to sync.</p>');
+    expect(dataApisCookbook).not.toContain('<p id="api-receipt" naizo-ignore>');
+    expect(dataApisCookbook).toContain('Target selector "#api-receipt" matched no elements');
 
     const receiptFetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
@@ -10024,7 +10014,7 @@ describe('naizo.js core runtime', () => {
       ['docs/USAGE.md', usageMd],
       ['skills/naizo/SKILL.md', skillMd],
       ['site/llms-full.txt', llmsFullTxt],
-      ['data-ingestion-export-and-testing.md', ingestionCookbook],
+      ['cli-and-testing.md', cliTestingCookbook],
     ];
     const extractedJsSources: string[] = [];
     for (const [label, content] of jsSurfaces) {
@@ -10044,7 +10034,7 @@ describe('naizo.js core runtime', () => {
     }
     expect(new Set(extractedJsSources).size).toBe(1);
 
-    const pyRegexMatch = ingestionCookbook.match(/r"""([\s\S]+?)"""/);
+    const pyRegexMatch = cliTestingCookbook.match(/r"""([\s\S]+?)"""/);
     expect(pyRegexMatch).not.toBeNull();
     const pyRegexSource = pyRegexMatch![1]!;
     expect(pyRegexSource).toContain('<!---?>|<!--[\\s\\S]*?--!?>');
@@ -10053,7 +10043,7 @@ describe('naizo.js core runtime', () => {
       '(?<=[\\s/"\'])id\\s*=\\s*(?:"naizodb"|\'naizodb\'|naizodb(?=[>\\s/]))',
     );
     expect(pyRegexSource).toContain('</\\4(?=[>\\s/])[^>]*>');
-    expect(ingestionCookbook).not.toContain('Always pass a replacement function');
+    expect(cliTestingCookbook).not.toContain('Always pass a replacement function');
 
     const adversarialHtml = [
       '<!-->',
@@ -10143,7 +10133,7 @@ describe('naizo.js core runtime', () => {
       expect(mn, `Node CLI regex must ignore ${bad}`).toBeNull();
     }
 
-    // Execute real python3 subprocess using the exact Python regex extracted from data-ingestion-export-and-testing.md
+    // Execute real python3 subprocess using the exact Python regex extracted from cli-and-testing.md
     const pyScript = [
       'import json, re, sys',
       'payload_in = json.loads(sys.stdin.read())',

@@ -209,7 +209,7 @@ mkdir -p .agents/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .ag
 mkdir -p .claude/skills/naizo && curl -fsSL https://naizo.js.org/SKILL.md -o .claude/skills/naizo/SKILL.md
 ```
 
-Installing via `gh skill` or `npx skills` also bundles five on-demand **Cookbook guides** ([`skills/naizo/references/cookbook/`](skills/naizo/references/cookbook/)) — covering Basecoat UI & dense forms, third-party DOM libraries & clean HTML export, `file://`-portable maps & live APIs, animated SVG & Web Audio craft, and CSV/CLI/Playwright workflows — loaded by your agent only when needed.
+Installing via `gh skill` or `npx skills` also bundles five topic-domain **Cookbook guides** ([`skills/naizo/references/cookbook/`](skills/naizo/references/cookbook/)) — covering external libraries & clean HTML export (`external-libraries.md`), self-contained media, motion & procedural audio/music (`media-and-motion.md`), dense forms, triage states & `<dialog>` modals (`forms-and-layouts.md`), offline CSV import & live APIs (`data-and-apis.md`), and surgical CLI pipelines & Playwright verification (`cli-and-testing.md`) — loaded by your agent only when needed.
 
 ### Experimental / In-Development (`main` Branch)
 
