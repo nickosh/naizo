@@ -93,13 +93,15 @@ Mount OpenLayers into a dynamically created `data-naizo-strip="true"` child insi
       });
     }
 
-    Naizo.ready(() => {
+    function bootMapStudio() {
       ensureMapMounted();
       void refreshLiveFeed(
         Number(Naizo.getField('latitude') ?? 36.2478),
         Number(Naizo.getField('longitude') ?? 137.6356),
       );
-    });
+    }
+    window.addEventListener('naizo:hydrate', bootMapStudio);
+    window.Naizo?.ready(bootMapStudio);
   </script>
 </body>
 ```

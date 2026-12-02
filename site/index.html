@@ -2142,24 +2142,30 @@ Loading #naizodb...</pre>
           <strong
             >Easy for humans to write by hand, and effortless for AI agents to generate.</strong
           >
-          No Node.js, bundler, or backend server is required – just standard HTML and a couple of
-          readable attributes:
+          No Node.js, bundler, backend server, or custom JavaScript is required – ~90% of pages
+          (plans, specs, guides, forms, tabs, accordions, and checklists) work with
+          <strong>zero <code>&lt;script&gt;</code> tags in <code>&lt;body&gt;</code></strong
+          >:
         </p>
 
         <ul class="flow-list">
           <li>
             <span class="flow-actor">1. Embed #naizodb</span>
             <p class="flow-detail">
-              Place <code>&lt;script id="naizodb" type="application/json"&gt;</code> and the
-              <code>naizo.js</code> script tag inside <code>&lt;head&gt;</code>.
+              Set <code>naizo-id="..."</code> on <code>&lt;html&gt;</code> and place
+              <code>&lt;script id="naizodb" type="application/json"&gt;</code> + the
+              <code>naizo.js</code> script tag inside <code>&lt;head&gt;</code>. Start with
+              <code>{}</code> to auto-seed from HTML defaults, or pre-populate JSON for repeating
+              lists.
             </p>
           </li>
           <li>
             <span class="flow-actor">2. Bind Your HTML</span>
             <p class="flow-detail">
               Add <code>naizo="key"</code> to fields you want to persist and
-              <code>naizo-list="name"</code> + <code>naizo-item</code> to repeating lists in
-              <code>&lt;body&gt;</code>.
+              <code>naizo-list="name"</code> +
+              <code>&lt;template naizo-template&gt;</code> (<code>naizo-item</code>) to repeating
+              lists in <code>&lt;body&gt;</code>.
             </p>
           </li>
           <li>
@@ -2173,7 +2179,37 @@ Loading #naizodb...</pre>
         </ul>
 
         <div class="snippet-bar" naizo-ignore>
-          <span>1. Minimal self-persisting HTML template</span>
+          <span>1a. Option 1 — Start empty (<code>{}</code>, auto-seeded from HTML defaults)</span>
+          <button
+            type="button"
+            class="quiet-btn copy-snippet-btn"
+            data-copy-target="snippet-starter-minimal"
+          >
+            Copy HTML
+          </button>
+        </div>
+        <pre><code id="snippet-starter-minimal">&lt;!doctype html&gt;
+&lt;html lang="en" naizo-id="quick-notes"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8" /&gt;
+    &lt;script id="naizodb" type="application/json"&gt;{}&lt;/script&gt;
+    &lt;script src="https://cdn.jsdelivr.net/npm/naizojs@latest/dist/naizo.min.js" defer&gt;&lt;/script&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1 contenteditable="true" naizo="title"&gt;Quick Notes&lt;/h1&gt;
+    &lt;label&gt;Owner &lt;input type="text" naizo="owner" value="Alex" /&gt;&lt;/label&gt;
+    &lt;details naizo="notes_open" open&gt;
+      &lt;summary&gt;Session Notes&lt;/summary&gt;
+      &lt;label&gt;&lt;textarea naizo="notes" rows="3"&gt;Draft key ideas here.&lt;/textarea&gt;&lt;/label&gt;
+    &lt;/details&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+        <div class="snippet-bar" naizo-ignore>
+          <span
+            >1b. Option 2 — Pre-populated JSON + <code>&lt;template naizo-template&gt;</code> (best
+            for lists &amp; AI co-editing)</span
+          >
           <button
             type="button"
             class="quiet-btn copy-snippet-btn"
@@ -2381,12 +2417,25 @@ mkdir -p .agents/skills/naizo &amp;&amp; curl -fsSL https://raw.githubuserconten
         </h2>
         <p>
           <strong
-            >Start with simple HTML attributes; reach for JavaScript only when building custom
-            widgets.</strong
+            >Start on the Zero-JS Golden Path; opt into JavaScript or HTTP attributes only when
+            building custom interactive apps.</strong
           >
           Every attribute supports both concise <code>naizo</code> / <code>naizo-*</code> syntax and
           HTML5-compliant <code>data-naizo</code> / <code>data-naizo-*</code> aliases (for example,
           <code>naizo="key"</code> or <code>data-naizo="key"</code>).
+        </p>
+
+        <h3 style="margin: 1.5rem 0 0.5rem; font-size: 1.05rem">
+          Tier 1: Golden Path — Zero Custom JavaScript (Default for ~90% of Pages)
+        </h3>
+        <p style="font-size: 0.94em; color: var(--muted)">
+          Standard guides, specs, forms, tabs, accordions, and checklists need
+          <strong>zero <code>&lt;script&gt;</code> tags in <code>&lt;body&gt;</code></strong
+          >: pair these attributes with native HTML5 + CSS (such as
+          <code>&lt;details naizo="open_state" open&gt;</code> accordions,
+          <code>&lt;span naizo="key"&gt;</code> live mirrors, and
+          <code>&lt;input type="radio" name="view_tab" value="board" naizo="active_tab"&gt;</code> +
+          CSS <code>.tabs-root:has(input[name="view_tab"][value="board"]:checked)</code> tabs).
         </p>
 
         <div class="table-wrap">
@@ -2435,8 +2484,8 @@ mkdir -p .agents/skills/naizo &amp;&amp; curl -fsSL https://raw.githubuserconten
                 <td><code>naizo-template</code></td>
                 <td><code>&lt;template&gt;</code> in list</td>
                 <td>
-                  Optional explicit blueprint for new items (auto-inferred from first item when
-                  omitted).
+                  Explicit blueprint for list items (recommended with <code>0</code> static item
+                  shells in <code>&lt;body&gt;</code>; auto-inferred from first item when omitted).
                 </td>
               </tr>
               <tr>
@@ -2478,45 +2527,33 @@ mkdir -p .agents/skills/naizo &amp;&amp; curl -fsSL https://raw.githubuserconten
                 <td><code>naizo-id="scope"</code></td>
                 <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
                 <td>
-                  Optional document scope identifier to isolate storage keys on
-                  <code>localhost</code>.
+                  Document scope identifier to isolate storage keys and linked file handles across
+                  local files.
                 </td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin: 1.75rem 0 0.5rem; font-size: 1.05rem">
+          Tier 2: Advanced &amp; Opt-In — Mini-API Client, Pill Customization, &amp;
+          <code>window.Naizo</code> API
+        </h3>
+        <p style="font-size: 0.94em; color: var(--muted)">
+          Use these opt-in attributes and methods only when connecting to live HTTP APIs/webhooks,
+          customizing Status Pill placement/visibility, or building custom JavaScript widgets.
+        </p>
+
+        <div class="table-wrap">
+          <table class="clean-table">
+            <thead>
               <tr>
-                <td><code>naizo-mode="online|local|auto"</code></td>
-                <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
-                <td>Overrides automatic Local Mode vs. Online Mode detection.</td>
+                <th>Attribute (or <code>data-*</code>)</th>
+                <th>Target Element</th>
+                <th>Behavior</th>
               </tr>
-              <tr>
-                <td><code>naizo-no-pill</code></td>
-                <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
-                <td>
-                  Hides the floating Status Pill while keeping <code>localStorage</code>, live file
-                  sync, and <code>⌘S</code> / <code>Ctrl+S</code> saving active (<code
-                    >="false"</code
-                  >
-                  opts out).
-                </td>
-              </tr>
-              <tr>
-                <td><code>naizo-pill-corner="corner"</code></td>
-                <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
-                <td>
-                  Sets the Status Pill's initial corner (<code>bottom-right</code> default,
-                  <code>bottom-left</code>, <code>top-right</code>, or <code>top-left</code>) before
-                  user drag.
-                </td>
-              </tr>
-              <tr>
-                <td><code>naizo-manual</code></td>
-                <td>
-                  <code>&lt;html&gt;</code>, <code>&lt;body&gt;</code>, or
-                  <code>&lt;script&gt;</code>
-                </td>
-                <td>
-                  Opts out of automatic boot so you can call <code>Naizo.init()</code> manually.
-                </td>
-              </tr>
+            </thead>
+            <tbody>
               <tr>
                 <td><code>naizo-get="url"</code></td>
                 <td><code>&lt;button&gt;</code>, <code>&lt;a&gt;</code>, or any element</td>
@@ -2576,12 +2613,52 @@ mkdir -p .agents/skills/naizo &amp;&amp; curl -fsSL https://raw.githubuserconten
                   omitted.
                 </td>
               </tr>
+              <tr>
+                <td><code>naizo-mode="online|local|auto"</code></td>
+                <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
+                <td>Overrides automatic Local Mode vs. Online Mode detection.</td>
+              </tr>
+              <tr>
+                <td><code>naizo-pill-corner="corner"</code></td>
+                <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
+                <td>
+                  Sets the Status Pill's initial corner (<code>bottom-right</code> default,
+                  <code>bottom-left</code>, <code>top-right</code>, or <code>top-left</code>) before
+                  user drag.
+                </td>
+              </tr>
+              <tr>
+                <td><code>naizo-no-pill</code></td>
+                <td><code>&lt;html&gt;</code> or <code>&lt;body&gt;</code></td>
+                <td>
+                  Hides the floating Status Pill while keeping <code>localStorage</code>, live file
+                  sync, and <code>⌘S</code> / <code>Ctrl+S</code> saving active (<code
+                    >="false"</code
+                  >
+                  opts out).
+                </td>
+              </tr>
+              <tr>
+                <td><code>naizo-manual</code></td>
+                <td>
+                  <code>&lt;html&gt;</code>, <code>&lt;body&gt;</code>, or
+                  <code>&lt;script&gt;</code>
+                </td>
+                <td>
+                  Manual-boot escape hatch: opts out of automatic boot so custom ESM/framework
+                  setups can call <code>await Naizo.init()</code> explicitly.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
 
-        <pre><code>// Programmatic JavaScript API (window.Naizo / window.NaizoDB)
-Naizo.ready((db) =&gt; { /* runs immediately if hydrated, or once when hydration finishes */ });
+        <pre><code>// Opt-in Programmatic JavaScript API (window.Naizo / window.NaizoDB)
+// Attach window listeners first, then call window.Naizo?.ready(...) (safe across plain &amp; module scripts)
+function syncCustomUi() { /* update custom [naizo-ignore] UI; Naizo.ready runs if already hydrated */ }
+window.addEventListener('naizo:hydrate', syncCustomUi);
+window.addEventListener('naizo:change', syncCustomUi);
+window.Naizo?.ready(syncCustomUi);
 
 Naizo.get('rateLimitRps');              Naizo.set('rateLimitRps', 250);        Naizo.delete('oldKey');
 Naizo.getField('owner');                Naizo.setField('owner', 'Kenji');      Naizo.deleteField('flag');
@@ -2614,11 +2691,16 @@ const html = Naizo.exportHTML();        const portable = Naizo.downloadHTML('app
               <li>
                 <span class="flow-actor">Boot Timing (Naizo.ready)</span>
                 <p class="flow-detail">
-                  Because <code>&lt;script src="...naizo.js" defer&gt;</code> hydrates the page
-                  before <code>DOMContentLoaded</code> callbacks fire, attach
-                  <code>window.addEventListener('naizo:hydrate', ...)</code> at top level or call
-                  <code>Naizo.ready((db) =&gt; { ... })</code> – which runs immediately if initial
-                  hydration has already completed or once when hydration finishes.
+                  In HTML5, plain <code>&lt;script&gt;</code> blocks in
+                  <code>&lt;body&gt;</code> run while parsing (before
+                  <code>&lt;script src="...naizo.js" defer&gt;</code>), whereas
+                  <code>&lt;script type="module"&gt;</code> blocks and
+                  <code>DOMContentLoaded</code> callbacks run after hydration. Register
+                  <code>window.addEventListener('naizo:hydrate', syncUi)</code> and
+                  <code>window.addEventListener('naizo:change', syncUi)</code> first, followed by
+                  <code>window.Naizo?.ready(syncUi)</code> – which runs immediately if initial
+                  hydration has already completed or once when hydration finishes without
+                  <code>ReferenceError</code>s.
                 </p>
               </li>
               <li>

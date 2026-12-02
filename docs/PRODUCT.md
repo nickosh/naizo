@@ -1,10 +1,10 @@
 # naizo — Product Definition
 
-Status: Specification adopted 2026-10-18, updated 2026-11-22 (`D38`–`D62`). Companions: [PLAN.md](PLAN.md) (what to build and sequencing), [DECISIONS.md](DECISIONS.md) (why major decisions were made), [EDGE_CASES.md](EDGE_CASES.md) (boundary behaviors and resolution status), [USAGE.md](USAGE.md) (comprehensive usage and authoring reference).
+Status: Specification adopted 2026-10-18, updated 2026-12-02 (`D38`–`D65`). Companions: [PLAN.md](PLAN.md) (what to build and sequencing), [DECISIONS.md](DECISIONS.md) (why major decisions were made), [EDGE_CASES.md](EDGE_CASES.md) (boundary behaviors and resolution status), [USAGE.md](USAGE.md) (comprehensive usage and authoring reference).
 
 ## One-liner
 
-**`naizo.js`** (`naizo`, npm package `naizojs`) is a zero-dependency, lightweight script (~28.2 KB minified + gzipped / 95.7 KB raw, ~41.9 KB gzipped / ~187.9 KB raw unminified) providing a self-persisting HTML built-in database (`#naizodb`) and declarative list repeater (`[naizo-list]` / `[data-naizo-list]`) that keeps human edits in the browser and AI agent edits on disk in two-way sync.
+**`naizo.js`** (`naizo`, npm package `naizojs`) is a zero-dependency, lightweight script (~28.2 KB minified + gzipped / 95.9 KB raw, ~42.0 KB gzipped / ~188.5 KB raw unminified) providing a self-persisting HTML built-in database (`#naizodb`) and declarative list repeater (`[naizo-list]` / `[data-naizo-list]`) that keeps human edits in the browser and AI agent edits on disk in two-way sync.
 
 ## Name & Meaning
 
@@ -79,7 +79,7 @@ All in-memory `store` reads/writes (`get`, `set`, `delete`, `getField`, `setFiel
 
 1. **Sub-millisecond CPU cost & `O(1)` read-only view semantics without `async`/`await` or deep-clone tax (`D57`, `D59`):** Mutating plain JSON records in `store` and propagating values to bound DOM controls takes `< 0.5 ms` even across 100+ items, and `Naizo.get()` / `Naizo.getList()` return `O(1)` uncloned, unfrozen live references so 60fps search/slider reads allocate zero objects per keystroke (callers treat returned objects/arrays as read-only views and mutate through `Naizo.set*`, `updateItem`, `addItem`, `setList`, or `batch`). Wrapping getters or setters in `Promise`s would infect every UI event handler with `async`/`await` and race conditions without speeding up inner processing.
 2. **Immediate read-after-write & synchronous DOM availability:** Right after calling `Naizo.setField('status', 'Approved')` or `Naizo.addItem('tasks', item)`, `Naizo.getField('status')` returns `'Approved'` and `document.querySelectorAll('[naizo-item]')` includes the newly rendered item immediately on the next line.
-3. **Explicit batching, boot readiness, & non-reentrant event safety (`D57`):** Rather than making mutations asynchronous, multi-item or cross-scope updates coalesce serialization and `naizo:change` notifications synchronously via nestable `Naizo.batch(fn, options?)` (`{ silent, deferPersist }`), nested `naizo:change` mutations drain sequentially through a FIFO non-reentrant queue with symmetric `{ index, action, source: 'dom' | 'api' }` payloads (`EC54`), and `<script defer>` boot timing is handled cleanly via `Naizo.ready(fn)` (`EC57`).
+3. **Explicit batching, boot readiness, & non-reentrant event safety (`D57`, `D65`):** Standard documents (~90% of pages, including pure-CSS `:has(:checked)` tabs and `<details>` accordions) require **zero custom JavaScript** (`D65`), while opt-in custom widgets coalesce multi-item or cross-scope updates synchronously via nestable `Naizo.batch(fn, options?)` (`{ silent, deferPersist }`), drain nested `naizo:change` mutations sequentially through a FIFO non-reentrant queue with symmetric `{ index, action, source: 'dom' | 'api' }` payloads (`EC54`), and handle `<script defer>` vs. inline/module script boot timing cleanly via event-first `naizo:hydrate` + `window.Naizo?.ready(fn)` (`Naizo.ready(fn)` backed by an `initEpoch`-cleaned `pendingReadyCallbacks` `Set`, `EC57`, `EC65`).
 
 ## Scope and non-goals
 

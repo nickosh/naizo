@@ -71,9 +71,9 @@ To support automatic OS dark/light mode **and** a user theme toggle without dirt
       });
 
       darkMq.addEventListener('change', applyStudioTheme);
-      Naizo.ready(applyStudioTheme);
       window.addEventListener('naizo:hydrate', applyStudioTheme);
       window.addEventListener('naizo:change', applyStudioTheme);
+      window.Naizo?.ready(applyStudioTheme);
     </script>
   </body>
 </html>
@@ -265,9 +265,9 @@ In audit, inventory, and triage tools, users must spot missing fields at a glanc
     });
   });
 
-  Naizo.ready(syncTriageState);
   window.addEventListener('naizo:hydrate', syncTriageState);
   window.addEventListener('naizo:change', syncTriageState);
+  window.Naizo?.ready(syncTriageState);
 </script>
 ```
 

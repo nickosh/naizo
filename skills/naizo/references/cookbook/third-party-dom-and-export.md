@@ -105,9 +105,9 @@ Libraries like `lucide.createIcons()` and `mermaid.run()` **destructively replac
     renderLucideSlots();
   }
 
-  Naizo.ready(refreshIcons);
   window.addEventListener('naizo:hydrate', refreshIcons);
   window.addEventListener('naizo:change', refreshIcons);
+  window.Naizo?.ready(refreshIcons);
 </script>
 ```
 
@@ -146,13 +146,13 @@ flowchart LR
     }
   }
 
-  Naizo.ready(syncMermaidPreview);
   window.addEventListener('naizo:hydrate', syncMermaidPreview);
   window.addEventListener('naizo:change', (e) => {
     if (!e.detail?.key || e.detail.key === 'diagram_src' || e.detail.scope === 'batch') {
       void syncMermaidPreview();
     }
   });
+  window.Naizo?.ready(syncMermaidPreview);
 </script>
 ```
 
@@ -236,9 +236,9 @@ Unlike SVG libraries, `<canvas>` pixel buffers are not serialized into HTML text
     velocityChart.update('none');
   }
 
-  Naizo.ready(syncVelocityChart);
   window.addEventListener('naizo:hydrate', syncVelocityChart);
   window.addEventListener('naizo:change', syncVelocityChart);
+  window.Naizo?.ready(syncVelocityChart);
 </script>
 ```
 

@@ -459,6 +459,7 @@ const MAX_REENTRANT_CHANGE_PASSES = 10;
 let store: NaizoDatabase = createEmptyDb();
 let storeInitialized = false;
 let bootHydrated = false;
+let pendingReadyCallbacks = new Set<(db: NaizoDatabase) => void>();
 let startupInvalidDb = false;
 let liveDiskInvalidJson = false;
 let repairingDiskInvalidDb = false;
@@ -5690,8 +5691,22 @@ function handleStorageEvent(e: StorageEvent): void {
   window.dispatchEvent(new CustomEvent('naizo:hydrate', { detail: store }));
 }
 
-function detachListeners(): void {
+function drainPendingReadyCallbacks(): void {
+  if (pendingReadyCallbacks.size === 0) return;
+  const drainEpoch = initEpoch;
+  const callbacks = Array.from(pendingReadyCallbacks);
+  pendingReadyCallbacks.clear();
+  for (const cb of callbacks) {
+    if (!isCurrentEpoch(drainEpoch)) return;
+    cb(ensureStore());
+  }
+}
+
+function resetListenersAndTimers(preservePendingReady: boolean): void {
   initEpoch += 1;
+  if (!preservePendingReady) {
+    pendingReadyCallbacks.clear();
+  }
   stopDiskWatch();
   writeInFlightPromise = null;
   writeQueued = false;
@@ -5723,6 +5738,10 @@ function detachListeners(): void {
   }
 }
 
+function detachListeners(): void {
+  resetListenersAndTimers(false);
+}
+
 function attachListeners(): void {
   if (
     typeof window !== 'undefined' &&
@@ -5731,7 +5750,7 @@ function attachListeners(): void {
   ) {
     window.__naizoCleanup();
   }
-  detachListeners();
+  resetListenersAndTimers(true);
   const controller = new AbortController();
   listenerController = controller;
   const { signal } = controller;
@@ -5784,14 +5803,10 @@ export const Naizo: NaizoAPI = {
       callback(ensureStore());
       return;
     }
-    if (typeof window === 'undefined') return;
-    window.addEventListener(
-      'naizo:hydrate',
-      () => {
-        callback(ensureStore());
-      },
-      { once: true },
-    );
+    pendingReadyCallbacks.add(callback);
+    if (typeof window !== 'undefined' && typeof window.__naizoCleanup !== 'function') {
+      window.__naizoCleanup = detachListeners;
+    }
   },
   batch<T>(fn: () => T, options?: NaizoBatchOptions): T {
     if (batchDepth === 0) {
@@ -6262,6 +6277,7 @@ export async function initNaizo(): Promise<void> {
     }
     updateUi('error', 'Invalid #naizodb JSON');
     bootHydrated = true;
+    drainPendingReadyCallbacks();
     window.dispatchEvent(new CustomEvent('naizo:hydrate', { detail: store }));
 
     const invalidHandleRes = await loadAndQueryPersistedHandle(currentInitEpoch, pageKey);
@@ -6328,6 +6344,7 @@ export async function initNaizo(): Promise<void> {
   }
 
   bootHydrated = true;
+  drainPendingReadyCallbacks();
   window.dispatchEvent(new CustomEvent('naizo:hydrate', { detail: store }));
 
   const validHandleRes = await loadAndQueryPersistedHandle(currentInitEpoch, pageKey);

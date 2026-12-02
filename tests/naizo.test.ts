@@ -3652,6 +3652,9 @@ describe('naizo.js core runtime', () => {
       expect(tier1Surface).not.toContain('flashPillTooltip');
       expect(tier1Surface).not.toContain('scanHtmlTags');
       expect(tier1Surface).not.toContain('getSuggestedFilename');
+      expect(tier1Surface).not.toContain('pendingReadyCallbacks');
+      expect(tier1Surface).not.toContain('drainPendingReadyCallbacks');
+      expect(tier1Surface).not.toContain('resetListenersAndTimers');
       expect(tier1Surface).toContain('onclick="Naizo.link()"');
       expect(tier1Surface).toContain('deferPersist');
       expect(tier1Surface).toContain('selectedIndex = -1');
@@ -3823,6 +3826,11 @@ describe('naizo.js core runtime', () => {
       expect(kbSurface).not.toContain('96.0 KB');
       expect(kbSurface).not.toContain('42.3 KB');
       expect(kbSurface).not.toContain('188.9 KB');
+      expect(kbSurface).not.toContain('95.7 KB');
+      expect(kbSurface).not.toContain('95.8 KB');
+      expect(kbSurface).not.toContain('41.9 KB');
+      expect(kbSurface).not.toContain('187.9 KB');
+      expect(kbSurface).not.toContain('188.4 KB');
       const minKbMatch = kbSurface.match(
         /(?:min(?:ified)?[^\n~]{0,25}~(\d+\.\d+)\s*KB|~(\d+\.\d+)\s*KB\s*min)/i,
       );
@@ -10179,7 +10187,6 @@ describe('naizo.js core runtime', () => {
     expect(usageMd).toContain('✓ Downloaded HTML Snapshot');
     for (const fnName of [
       'applyFilter',
-      'syncTabs',
       'syncKeyResultSlots',
       'paintAllocationTracks',
       'syncCardDecorations',
@@ -10187,6 +10194,7 @@ describe('naizo.js core runtime', () => {
     ]) {
       expect(usageMd).toContain(`window.addEventListener('naizo:hydrate', ${fnName});`);
     }
+    expect(usageMd).toContain('.tabs-root:has(');
     expect(skillMd).toContain('fromIndex?, toIndex?');
     expect(llmsFullTxt).toContain('fromIndex?, toIndex?');
     expect(llmsTxt).toContain('fromIndex?, toIndex?');
@@ -10988,6 +10996,232 @@ describe('naizo.js core runtime', () => {
       window.Naizo = Naizo;
       window.NaizoDB = NaizoDB;
       vi.useRealTimers();
+    }
+  });
+
+  it('deduplicates and tears down pre-boot Naizo.ready callbacks via pendingReadyCallbacks Set, auto-seeds {} #naizodb Quick-Start pages cleanly, and enforces parser-safe window.Naizo?.ready + zero-JS CSS :has() tabs across all docs and skills (M18.1, D65, EC57, EC63, EC65)', async () => {
+    localStorage.clear();
+    window.__naizoCleanup?.();
+    Reflect.deleteProperty(window, '__naizoCleanup');
+
+    try {
+      // 1. Pre-boot Naizo.ready(fn) Set deduplication & cold window.__naizoCleanup() teardown
+      const abandonedCalls: string[] = [];
+      Naizo.ready(() => {
+        abandonedCalls.push('stale');
+      });
+      // Tearing down before initNaizo() clears pendingReadyCallbacks so abandoned callbacks never fire
+      window.__naizoCleanup?.();
+
+      let dedupCount = 0;
+      const dedupCb = (db: { fields: Record<string, unknown> }) => {
+        dedupCount += 1;
+        expect(db.fields.title).toBe('Quick Notes');
+      };
+      Naizo.ready(dedupCb);
+      Naizo.ready(dedupCb); // Duplicate registration deduplicated by Set
+
+      // 2. Option 1 Quick Start: <script id="naizodb" type="application/json">{}</script> auto-seeds from <body> without dirtying initialDiskDb
+      document.documentElement.setAttribute('naizo-id', 'm18-1-empty-obj');
+      document.head.innerHTML = `<script id="naizodb" type="application/json">{}</script>`;
+      document.body.innerHTML = `
+        <h1 contenteditable="true" naizo="title">Quick Notes</h1>
+        <label>Owner <input type="text" naizo="owner" value="Alex" /></label>
+        <details naizo="notes_open" open>
+          <summary>Notes</summary>
+          <label><textarea naizo="notes">Draft ideas</textarea></label>
+        </details>
+        <div naizo-list="tasks">
+          <div naizo-item>
+            <label><input type="checkbox" naizo="done" checked /></label>
+            <label><input type="text" naizo="task" value="Seed from body" /></label>
+          </div>
+        </div>
+      `;
+
+      await initNaizo();
+
+      expect(abandonedCalls).toEqual([]);
+      expect(dedupCount).toBe(1);
+      expect(Naizo.getField('title')).toBe('Quick Notes');
+      expect(Naizo.getField('owner')).toBe('Alex');
+      expect(Naizo.getField('notes_open')).toBe(true);
+      expect(Naizo.getField('notes')).toBe('Draft ideas');
+      expect(Naizo.getList('tasks')).toEqual([{ done: true, task: 'Seed from body' }]);
+
+      const shadow = document.getElementById('__naizodb_host__')!.shadowRoot!;
+      const resetBtn = shadow.getElementById('reset') as HTMLButtonElement;
+      expect(resetBtn.style.display).toBe('none');
+
+      Naizo.setField('owner', 'Jordan');
+      expect(resetBtn.style.display).toBe('inline-block');
+      Naizo.reset();
+      expect(Naizo.getField('owner')).toBe('Alex');
+      expect(resetBtn.style.display).toBe('none');
+
+      // 3. Epoch fencing inside drainPendingReadyCallbacks() when an earlier callback triggers cleanup
+      window.__naizoCleanup?.();
+      const drainOrder: string[] = [];
+      Naizo.ready(() => {
+        drainOrder.push('first');
+        window.__naizoCleanup?.();
+      });
+      Naizo.ready(() => {
+        drainOrder.push('second-should-abort');
+      });
+      document.head.innerHTML = `<script id="naizodb" type="application/json">{}</script>`;
+      document.body.innerHTML = `<input type="text" naizo="owner" value="Sam" />`;
+      await initNaizo();
+      expect(drainOrder).toEqual(['first']);
+
+      // 4. Shipped dist/naizo.js IIFE bundle parity for pendingReadyCallbacks Set + {} auto-seeding
+      window.__naizoCleanup?.();
+      document.documentElement.setAttribute('data-naizo-manual', 'true');
+      document.documentElement.setAttribute('naizo-id', 'm18-1-bundle');
+      const bundleCode = readFileSync(resolve(process.cwd(), 'dist/naizo.js'), 'utf-8');
+      runInThisContext(bundleCode);
+
+      let bundleStaleCount = 0;
+      window.Naizo.ready(() => {
+        bundleStaleCount += 1;
+      });
+      // Force an initial boot, then cleanup, then verify pre-cleanup ready callback clearing
+      document.head.innerHTML = `<script id="naizodb" type="application/json">{}</script>`;
+      document.body.innerHTML = `<input type="text" naizo="owner" value="Init" />`;
+      await window.Naizo.init();
+      expect(bundleStaleCount).toBe(1);
+
+      window.__naizoCleanup?.();
+      let bundleAbandoned = 0;
+      window.Naizo.ready(() => {
+        bundleAbandoned += 1;
+      });
+      window.__naizoCleanup?.();
+
+      let bundleDedup = 0;
+      const bundleCb = () => {
+        bundleDedup += 1;
+      };
+      window.Naizo.ready(bundleCb);
+      window.Naizo.ready(bundleCb);
+      localStorage.clear();
+      document.documentElement.setAttribute('naizo-id', 'm18-1-bundle-2');
+      document.head.innerHTML = `<script id="naizodb" type="application/json">{}</script>`;
+      document.body.innerHTML = `<input type="text" naizo="owner" value="Bundle Owner" />`;
+      await window.Naizo.init();
+      expect(bundleAbandoned).toBe(0);
+      expect(bundleDedup).toBe(1);
+      expect(window.Naizo.getField('owner')).toBe('Bundle Owner');
+
+      // 5. Documentation & skill lint: zero unguarded Naizo.ready( in inline <script> blocks,
+      // event listeners attached BEFORE window.Naizo?.ready(, and zero-JS CSS :has() tabs
+      const walkMarkdownFiles = (dir: string): string[] => {
+        const out: string[] = [];
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          const full = resolve(dir, entry.name);
+          if (entry.isDirectory()) {
+            out.push(...walkMarkdownFiles(full));
+          } else if (entry.name.endsWith('.md')) {
+            out.push(full);
+          }
+        }
+        return out;
+      };
+
+      const lintTargets = [
+        resolve(process.cwd(), 'README.md'),
+        resolve(process.cwd(), 'docs/USAGE.md'),
+        resolve(process.cwd(), 'site/index.html'),
+        resolve(process.cwd(), 'site/llms.txt'),
+        resolve(process.cwd(), 'site/llms-full.txt'),
+        ...walkMarkdownFiles(resolve(process.cwd(), 'skills/naizo')),
+        ...readdirSync(resolve(process.cwd(), 'examples'))
+          .filter((f) => f.endsWith('.html'))
+          .map((f) => resolve(process.cwd(), 'examples', f)),
+      ];
+
+      const checkInlineScriptBody = (scriptBody: string, label: string) => {
+        const codeWithoutComments = scriptBody
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/(^|[^:])\/\/.*$/gm, '$1');
+        expect(
+          /(?<![.\w?])Naizo\.ready\s*\(/.test(codeWithoutComments),
+          `Expected no bare Naizo.ready(...) inside inline <script> in ${label}`,
+        ).toBe(false);
+        const readyIdx = codeWithoutComments.indexOf('window.Naizo?.ready(');
+        if (readyIdx !== -1) {
+          const hydrateIdx = codeWithoutComments.indexOf("'naizo:hydrate'");
+          const hydrateDblIdx = codeWithoutComments.indexOf('"naizo:hydrate"');
+          const firstHydrate =
+            hydrateIdx === -1
+              ? hydrateDblIdx
+              : hydrateDblIdx === -1
+                ? hydrateIdx
+                : Math.min(hydrateIdx, hydrateDblIdx);
+          expect(
+            firstHydrate !== -1 && firstHydrate < readyIdx,
+            `Expected naizo:hydrate listener before window.Naizo?.ready(...) in ${label}`,
+          ).toBe(true);
+        }
+      };
+
+      const scanHtmlSnippetScripts = (htmlSnippet: string, label: string) => {
+        const doc = new DOMParser().parseFromString(htmlSnippet, 'text/html');
+        doc
+          .querySelectorAll(
+            'script:not([src]):not([type="application/json"]):not([type="application/ld+json"])',
+          )
+          .forEach((scriptEl) => {
+            checkInlineScriptBody(scriptEl.textContent ?? '', label);
+          });
+      };
+
+      for (const filePath of lintTargets) {
+        const content = readFileSync(filePath, 'utf-8');
+        if (filePath.endsWith('.html')) {
+          scanHtmlSnippetScripts(content, filePath);
+        } else {
+          const fenceRe = /```(html|js|javascript)\n([\s\S]*?)```/gi;
+          let fenceMatch: RegExpExecArray | null;
+          while ((fenceMatch = fenceRe.exec(content)) !== null) {
+            const lang = (fenceMatch[1] ?? '').toLowerCase();
+            const block = fenceMatch[2] ?? '';
+            if (lang === 'html') {
+              scanHtmlSnippetScripts(block, filePath);
+            } else if (!block.includes('@playwright/test')) {
+              checkInlineScriptBody(block, filePath);
+            }
+          }
+        }
+      }
+
+      const readmeMd = readFileSync(resolve(process.cwd(), 'README.md'), 'utf-8');
+      const siteHtml = readFileSync(resolve(process.cwd(), 'site/index.html'), 'utf-8');
+      const usageMd = readFileSync(resolve(process.cwd(), 'docs/USAGE.md'), 'utf-8');
+      const skillMd = readFileSync(resolve(process.cwd(), 'skills/naizo/SKILL.md'), 'utf-8');
+      const llmsTxt = readFileSync(resolve(process.cwd(), 'site/llms.txt'), 'utf-8');
+      const llmsFullTxt = readFileSync(resolve(process.cwd(), 'site/llms-full.txt'), 'utf-8');
+
+      const emptyDbScriptRe = /<script id="naizodb" type="application\/json">\s*\{\}\s*<\/script>/;
+      expect(readmeMd).toMatch(emptyDbScriptRe);
+      expect(siteHtml).toContain(
+        '&lt;script id="naizodb" type="application/json"&gt;{}&lt;/script&gt;',
+      );
+      expect(usageMd).toMatch(emptyDbScriptRe);
+      expect(skillMd).toMatch(emptyDbScriptRe);
+      expect(llmsFullTxt).toMatch(emptyDbScriptRe);
+      expect(llmsTxt).toContain('Option 1 (`{}`');
+
+      for (const tabSurface of [usageMd, skillMd, llmsFullTxt]) {
+        expect(tabSurface).not.toContain('function syncTabs()');
+        expect(tabSurface).toContain('.tabs-root:has(');
+      }
+    } finally {
+      window.__naizoCleanup?.();
+      document.documentElement.removeAttribute('naizo-id');
+      document.documentElement.removeAttribute('data-naizo-manual');
+      window.Naizo = Naizo;
+      window.NaizoDB = NaizoDB;
     }
   });
 });

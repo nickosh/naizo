@@ -12,9 +12,11 @@ In Japanese, **_naizō_ (ないぞう)** means both **内蔵 (_built-in / housed
 
 ---
 
-## 1. Golden Rules for AI Agents (9 Universal Rules — Never Violate)
+## 1. Golden Rules for AI Agents (Two-Tier Model — Default to Tier 1 Zero-JS)
 
-1. **`<body>` is the template; `<script id="naizodb">` is the canonical data (`D16`, `D19`, `D20`, `D59`, `EC09`, `EC46`, `EC58`–`EC61`):**
+> **CRITICAL DEFAULT (`D65`, `EC65` — Tier 1 Zero-JS Golden Path for ~90% of Pages):** Standard guides, plans, specs, runbooks, forms, persisted view tabs (pure CSS `:has(:checked)`), collapsible sections (`<details naizo="key" open>`), live text mirrors (`<span naizo="key">`), and `[naizo-list]` checklists require **ZERO `<script>` tags in `<body>`**. **Never** write custom JavaScript or call `Naizo.init()`, `Naizo.ready()`, or `window.Naizo.*` unless the user asks for custom interactive logic (Tier 2: master–detail studios, canvas charts, coupled 60fps sliders, dynamic `<select>` options, or live HTTP APIs).
+
+1. **`<body>` is the template; `<script id="naizodb">` is the canonical data (`D16`, `D19`, `D20`, `D59`, `D65`, `EC09`, `EC46`, `EC58`–`EC61`):**
    - When linked to a local file via the File System Access API (`⌘S` / `Ctrl+S` or `Link Disk`, using URL-decoded `suggestedName` and a rename-friendly `window.confirm()` wrong-file link guard on non-empty conflicting `#naizodb` files while keeping disk renames, empty `"Save As"` files, and renamed copies of the same app unprompted, `EC60`), `naizo.js` skips `<!-- ... -->` HTML comments and preceding raw-text `<script>`/`<style>` blocks (`EC60`), skips `createWritable()` when the on-disk `#naizodb` payload already matches (`mtime` preserved, `EC59`), and surgically rewrites **only** the `<script id="naizodb">...</script>` block on disk (`D16`). It does **not** rewrite `<body>` markup on disk during normal saves.
    - **Author `<template naizo-template>` with `0` duplicated `[naizo-item]` shells in `<body>`:** For multi-item lists and card grids, place a single `<template naizo-template><div naizo-item>...</div></template>` inside `[naizo-list]` and put all initial item objects exclusively inside `<script id="naizodb">`. Avoid duplicating static `[naizo-item]` blocks in `<body>` so initial page paint never flashes stale template rows before hydration.
    - **To read human edits from disk:** Always parse `<script id="naizodb" type="application/json">` in `<head>` (ignoring any `<!-- ... -->` commented-out examples, `EC60`). Never scrape `<body>` input `value` or `checked` attributes to read current state.
@@ -41,9 +43,9 @@ In Japanese, **_naizō_ (ないぞう)** means both **内蔵 (_built-in / housed
 7. **Status Pill visibility (`naizo-no-pill`), initial corner (`naizo-pill-corner`), & toast clearance (`D50`, `D56`, `D57`, `EC53`):**
    - Only add `naizo-no-pill` (or `data-naizo-no-pill`) on `<html>` or `<body>` when the user asks to hide the Status Pill (e.g., kiosk views, printable reports, embedded iframes) or build a custom persistence toolbar. When using `naizo-no-pill` in Local Mode, always surface `⌘S` / `Ctrl+S` or a custom `<button type="button" onclick="Naizo.link()">Link Disk</button>` (`await Naizo.link()`) control so users can still link and persist data to `<script id="naizodb">` on disk.
    - The Status Pill defaults to `bottom-right` (`16px` inset) and snaps to any of the 4 corners on user drag (`naizodb_ui_<key>`). Place app notifications/toasts at `top-right` or `bottom-center`, or set `naizo-pill-corner="bottom-left"` (or `"top-right"` / `"top-left"`, `data-naizo-pill-corner`) on `<body>` or `<html>` when `bottom-right` hosts fixed app controls (saved user drag in `naizodb_ui_<key>` always takes priority).
-8. **Boot timing: top-level `naizo:hydrate` / `Naizo.ready()`, idempotent `[naizo-ignore]` enhancements, static `hidden` alignment, & clean `"theme": "system"` (`D45`, `EC09`, `EC48`, `EC57`):**
-   - **Never register `naizo:hydrate` inside `DOMContentLoaded` when loading `<script src="..." defer>` (`EC57`):** Deferred scripts run at `document.readyState === 'interactive'` _before_ `DOMContentLoaded` fires, so listeners registered inside `DOMContentLoaded` (or late `<script type="module">` blocks) miss boot hydration. Attach `window.addEventListener('naizo:hydrate', syncUi)` at top level or call `Naizo.ready(syncUi)`.
-   - **Idempotent `[naizo-ignore]` enhancements & static `hidden` alignment:** Make custom `[naizo-ignore]` DOM enhancers inside `[naizo-item]` idempotent across repeated `naizo:hydrate` / `naizo:change` passes, and match static `hidden` attributes in HTML to initial `#naizodb` defaults.
+8. **Tier-2 boot timing: event-first `naizo:hydrate` + `window.Naizo?.ready()`, idempotent `[naizo-ignore]` enhancements, & clean `"theme": "system"` (`D45`, `D65`, `EC09`, `EC48`, `EC57`, `EC65`):**
+   - **Never call bare `Naizo.ready(syncUi)` on the first line of a plain `<script>` block or wrap `naizo:hydrate` inside `DOMContentLoaded` when loading `<script src="..." defer>` (`EC57`, `EC65`):** Plain inline `<script>` in `<body>` runs during HTML parsing _before_ `<script defer>` defines `window.Naizo` (throwing `ReferenceError`), whereas `<script type="module">` and `DOMContentLoaded` run _after_ initial hydration. In Tier-2 `<script>` blocks, **always** attach `window.addEventListener('naizo:hydrate', syncUi)` and `window.addEventListener('naizo:change', syncUi)` **first** at top level, followed by `window.Naizo?.ready(syncUi)`.
+   - **Prefer zero-JS CSS `:has()` for tabs & idempotent `[naizo-ignore]` enhancements:** Use pure CSS `:has(input[name="..."][value="..."]:checked)` for persisted view tabs (`0` `<script>` tags, `<iframe sandbox>`-safe), make custom `[naizo-ignore]` DOM enhancers inside `[naizo-item]` idempotent across repeated `naizo:hydrate` / `naizo:change` passes, and match static `hidden` attributes in HTML to initial `#naizodb` defaults when custom JS controls visibility.
    - **Clean `"theme": "system"` (`D45`, `EC48`):** Initialize `"theme": "system"` with CSS `@media (prefers-color-scheme: dark)` and **never** call `Naizo.setField()` on boot for OS theme detection (which dirties `initialDiskDb` and prematurely surfaces `↺ Reset`).
 9. **Batch mutations (`Naizo.batch`), non-reentrant `naizo:change`, `dataset.slotSignature` memoization, & commit-time `'change'` derivations (`D57`, `EC54`):**
    - Wrap multi-item or cross-scope updates in `Naizo.batch(fn, options?)` (`{ silent: true }` for silent derived writes; `{ deferPersist: true }` for 60fps range/canvas scrubs) so DOM bindings update synchronously while intermediate persistence and `naizo:change` dispatches coalesce into one exit pass.
@@ -52,9 +54,40 @@ In Japanese, **_naizō_ (ないぞう)** means both **内蔵 (_built-in / housed
 
 ---
 
-## 2. Core HTML Structure & `#naizodb` Schema
+## 2. Core HTML Structure & `#naizodb` Quick-Start Options (`D15`, `D65`)
 
-Every `naizo.js` HTML document embeds `<script id="naizodb" type="application/json">` at the top of `<head>` followed by `naizo.js`, with `<template naizo-template>` defining repeating list blueprints in `<body>`:
+Every `naizo.js` HTML document sets `<html naizo-id="...">` and embeds `<script id="naizodb" type="application/json">` + `<script src=".../naizo.js" defer></script>` inside `<head>`. Choose **Option 1 (`{}`)** or **Option 2 (Populated JSON)**:
+
+### Option 1: Start Empty (`{}`) — Simple & Hand-Written Pages
+
+`naizo.js` auto-seeds `fields` and `lists` from `<body>` defaults on boot (keeping `naizo="key"` explicit without typing initial values twice) and formats `#naizodb` on save:
+
+```html
+<!doctype html>
+<html lang="en" naizo-id="quick-spec">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick Spec</title>
+    <script id="naizodb" type="application/json">
+      {}
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/naizojs@latest/dist/naizo.min.js" defer></script>
+  </head>
+  <body>
+    <h1 contenteditable="true" naizo="title">Quick Spec</h1>
+    <label>Owner <input type="text" naizo="owner" value="Alex" /></label>
+    <details naizo="notes_open" open>
+      <summary>Notes</summary>
+      <label><textarea naizo="notes" rows="3">Initial notes...</textarea></label>
+    </details>
+  </body>
+</html>
+```
+
+### Option 2: Pre-Populated Structured JSON — `<template naizo-template>` Lists & AI Co-Editing
+
+Place initial items directly inside `<script id="naizodb">` with a single `<template naizo-template>` (`0` static `[naizo-item]` shells) in `<body>`:
 
 ```html
 <!doctype html>
@@ -116,8 +149,8 @@ Every `naizo.js` HTML document embeds `<script id="naizodb" type="application/js
 
 ### CDN & Local Script Options (`D17`, `D34`, `D39`)
 
-- **jsDelivr (readable, ~41.9 KB gzipped / ~187.9 KB raw):** `https://cdn.jsdelivr.net/npm/naizojs@latest/dist/naizo.js`
-- **jsDelivr (minified, ~28.2 KB gzipped / 95.7 KB raw):** `https://cdn.jsdelivr.net/npm/naizojs@latest/dist/naizo.min.js`
+- **jsDelivr (readable, ~42.0 KB gzipped / ~188.5 KB raw):** `https://cdn.jsdelivr.net/npm/naizojs@latest/dist/naizo.js`
+- **jsDelivr (minified, ~28.2 KB gzipped / 95.9 KB raw):** `https://cdn.jsdelivr.net/npm/naizojs@latest/dist/naizo.min.js`
 - **unpkg:** `https://unpkg.com/naizojs@latest/dist/naizo.js`
 - **Pinned version:** replace `@latest` with a specific published version tag
 - **Local / offline:** `<script src="./dist/naizo.js" defer></script>` (inside the `naizo` repository examples, use `../dist/naizo.js`)
@@ -127,32 +160,39 @@ Every `naizo.js` HTML document embeds `<script id="naizodb" type="application/js
 
 ## 3. Declarative HTML Attributes (`naizo` / `data-naizo`)
 
-Both short `naizo` / `naizo-*` attributes and HTML5 `data-naizo` / `data-naizo-*` aliases are supported everywhere (`D08`):
+Both short `naizo` / `naizo-*` attributes and HTML5 `data-naizo` / `data-naizo-*` aliases are supported everywhere (`D08`).
 
-| Short Attribute                     | HTML5 `data-*` Alias                     | Placement                                                                                              | Behavior                                                                                                                                                                                                                                                                                                                      |
-| ----------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `naizo="key"`                       | `data-naizo="key"`                       | `<input>`, `<textarea>`, `<select>`, `<details>`, `[contenteditable]`, leaf element, or `[naizo-item]` | Binds to `db.fields["key"]` when standalone, or to `item["key"]` when inside or on a `[naizo-item]`. Passive display leaves (`<span>`, `<h3>`) live-mirror interactive controls via `textContent` (`EC19`, `EC56`).                                                                                                           |
-| `naizo-list="name"`                 | `data-naizo-list="name"`                 | Container (`<div>`, `<ul>`, `<ol>`, `<tbody>`, `<table>`)                                              | Binds direct `[naizo-item]` children to `db.lists["name"]` (keeping multiple `[naizo-list="name"]` containers synchronized, `EC61`) and injects `+ Add Item` below the list unless `naizo-no-controls` is present.                                                                                                            |
-| `naizo-item`                        | `data-naizo-item`                        | Direct child of `[naizo-list]` (`<div>`, `<li>`, `<tr>`, etc.)                                         | Marks a repeating row/card (reconciled in place across length changes without losing `document.activeElement` focus/caret, `EC58`); injects hover `↑` `↓` `×` toolbar unless `naizo-no-controls` is set on the list.                                                                                                          |
-| `naizo-template`                    | `data-naizo-template`                    | Direct child `<template>` inside `[naizo-list]`                                                        | Explicit blueprint for list items (recommended with `0` static `[naizo-item]` shells in `<body>`). If omitted, `naizo.js` auto-infers `data-naizo-auto-template="true"` from the first `[naizo-item]`.                                                                                                                        |
-| `naizo-add="name"`                  | `data-naizo-add="name"`                  | `<button>` (anywhere in document)                                                                      | Appends a new blank item to `[naizo-list="name"]` across all matching list containers and focuses its first text field inside the clicked container (`EC31`, `EC61`).                                                                                                                                                         |
-| `naizo-remove`                      | `data-naizo-remove`                      | `<button>` inside `[naizo-item]`                                                                       | Resolves row identity via `WeakMap` (`itemDataMap`) before DOM index and deletes the item from all `[naizo-list]` containers and `db.lists` (`EC61`).                                                                                                                                                                         |
-| `naizo-move="up\|down"`             | `data-naizo-move="up\|down"`             | `<button>` inside `[naizo-item]`                                                                       | Resolves row identity via `WeakMap` (`itemDataMap`) before DOM index and moves the item up or down in all `[naizo-list]` containers and `db.lists` (`EC61`).                                                                                                                                                                  |
-| `naizo-no-controls`                 | `data-naizo-no-controls`                 | `[naizo-list]`                                                                                         | Suppresses auto-injected `↑ ↓ ×` and `+ Add Item` buttons so you can use custom buttons or modals.                                                                                                                                                                                                                            |
-| `naizo-ignore`                      | `data-naizo-ignore`                      | Any element                                                                                            | Excludes the element and its subtree from state binding while preserving it in auto-templates and exported HTML (`D12`, `EC07`).                                                                                                                                                                                              |
-| `naizo-strip`                       | `data-naizo-strip`                       | Any element                                                                                            | Excludes the element and its subtree from state binding and strips it from auto-templates and `exportHTML()` / `downloadHTML()` (`D12`, `D47`).                                                                                                                                                                               |
-| `naizo-id="scope"`                  | `data-naizo-id="scope"`                  | `<html>` or `<body>`                                                                                   | Scopes `localStorage` and IndexedDB keys (`<path>::<scope>`) to avoid collisions on `localhost`.                                                                                                                                                                                                                              |
-| `naizo-mode="online\|local\|auto"`  | `data-naizo-mode="online\|local\|auto"`  | `<html>` or `<body>`                                                                                   | Overrides automatic Local Mode vs. Online Mode detection (`D41`, `EC48`).                                                                                                                                                                                                                                                     |
-| `naizo-pill-corner="corner"`        | `data-naizo-pill-corner="corner"`        | `<html>` or `<body>`                                                                                   | Sets the initial Status Pill corner (`bottom-right` default, `bottom-left`, `top-right`, `top-left`; `<body>` overrides `<html>`, invalid values fall back to `bottom-right`) when `naizodb_ui_<key>` has no user-dragged corner yet; preserved across `exportHTML()` / `downloadHTML()` (`D50`, `D57`).                      |
-| `naizo-no-pill`                     | `data-naizo-no-pill`                     | `<html>` or `<body>`                                                                                   | Skips mounting `#__naizodb_host__` (`<body>` overrides `<html>`, and `="false"` opts out) while retaining `#__naizodb_styles__`, `localStorage`, IndexedDB `fileHandle` auto-resume + ~2 s watch, and `⌘S` / `Ctrl+S`; logs a `console.warn` on malformed startup `#naizodb` JSON and is preserved on export (`D56`, `EC53`). |
-| `naizo-manual`                      | `data-naizo-manual`                      | `<html>`, `<body>`, or `<script>`                                                                      | Disables automatic `initNaizo()` boot when loading the browser IIFE bundle.                                                                                                                                                                                                                                                   |
-| `naizo-get="url"`                   | `data-naizo-get="url"`                   | `<button>`, `<a>`, or any element                                                                      | Fetches JSON or text via `GET` and routes `2xx` responses via `naizo-into` (or hydrates `#naizodb` when `naizo-into` is omitted, `D43`, `D51`).                                                                                                                                                                               |
-| `naizo-post="url"`                  | `data-naizo-post="url"`                  | `<button>` or any element                                                                              | Flushes pending edits and sends a CORS-safelisted `text/plain;charset=UTF-8` JSON `POST` (fire-and-forget unless `naizo-into` is set, `D51`).                                                                                                                                                                                 |
-| `naizo-into="target"`               | `data-naizo-into="target"`               | Element with `naizo-get` / `naizo-post`                                                                | Routes response into `field:<key>`, `list:<name>` (`Naizo.setList`), `custom:<key>`, `db` (saving non-empty `store` to `naizodb_backup_<key>` before replacement, `EC59`), or DOM-only `#selector` (`textContent`, skipping `[naizo-ignore]` / `[naizo-strip]` subtrees, `D22`, `EC50`).                                      |
-| `naizo-path="a.b.0"`                | `data-naizo-path="a.b.0"`                | Element with `naizo-get` / `naizo-post`                                                                | Extracts a nested property or array index from parsed JSON using `Object.hasOwn()` at each step (`EC24`, `EC50`).                                                                                                                                                                                                             |
-| `naizo-body="source"`               | `data-naizo-body="source"`               | Element with `naizo-post`                                                                              | Selects outgoing `POST` payload: `db` (default), `fields`, `custom`, `list:<name>`, or `field:<key>`.                                                                                                                                                                                                                         |
-| `naizo-trigger="click\|init\|load"` | `data-naizo-trigger="click\|init\|load"` | Element with `naizo-get` / `naizo-post`                                                                | Fires on `click` (default), `init` (boot only when target is empty), or `load` (every boot).                                                                                                                                                                                                                                  |
-| `naizo-cors="no-cors"`              | `data-naizo-cors="no-cors"`              | Element with `naizo-post`                                                                              | Sends an opaque fire-and-forget webhook `POST` when `naizo-into` is omitted (`D43`).                                                                                                                                                                                                                                          |
+### Tier 1: Core Golden-Path Attributes (Zero Custom JS — Default)
+
+| Short Attribute         | HTML5 `data-*` Alias         | Placement                                                                                              | Behavior                                                                                                                                                                                                             |
+| ----------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `naizo="key"`           | `data-naizo="key"`           | `<input>`, `<textarea>`, `<select>`, `<details>`, `[contenteditable]`, leaf element, or `[naizo-item]` | Binds to `db.fields["key"]` when standalone, or to `item["key"]` when inside or on a `[naizo-item]`. Passive display leaves (`<span>`, `<h3>`) live-mirror interactive controls via `textContent` (`EC19`, `EC56`).  |
+| `naizo-list="name"`     | `data-naizo-list="name"`     | Container (`<div>`, `<ul>`, `<ol>`, `<tbody>`, `<table>`)                                              | Binds direct `[naizo-item]` children to `db.lists["name"]` (keeping multiple `[naizo-list="name"]` containers synchronized, `EC61`) and injects `+ Add Item` below the list unless `naizo-no-controls` is present.   |
+| `naizo-item`            | `data-naizo-item`            | Direct child of `[naizo-list]` (`<div>`, `<li>`, `<tr>`, etc.)                                         | Marks a repeating row/card (reconciled in place across length changes without losing `document.activeElement` focus/caret, `EC58`); injects hover `↑` `↓` `×` toolbar unless `naizo-no-controls` is set on the list. |
+| `naizo-template`        | `data-naizo-template`        | Direct child `<template>` inside `[naizo-list]`                                                        | Explicit blueprint for list items (recommended with `0` static `[naizo-item]` shells in `<body>`). If omitted, `naizo.js` auto-infers `data-naizo-auto-template="true"` from the first `[naizo-item]`.               |
+| `naizo-add="name"`      | `data-naizo-add="name"`      | `<button>` (anywhere in document)                                                                      | Appends a new blank item to `[naizo-list="name"]` across all matching list containers and focuses its first text field inside the clicked container (`EC31`, `EC61`).                                                |
+| `naizo-remove`          | `data-naizo-remove`          | `<button>` inside `[naizo-item]`                                                                       | Resolves row identity via `WeakMap` (`itemDataMap`) before DOM index and deletes the item from all `[naizo-list]` containers and `db.lists` (`EC61`).                                                                |
+| `naizo-move="up\|down"` | `data-naizo-move="up\|down"` | `<button>` inside `[naizo-item]`                                                                       | Resolves row identity via `WeakMap` (`itemDataMap`) before DOM index and moves the item up or down in all `[naizo-list]` containers and `db.lists` (`EC61`).                                                         |
+| `naizo-no-controls`     | `data-naizo-no-controls`     | `[naizo-list]`                                                                                         | Suppresses auto-injected `↑ ↓ ×` and `+ Add Item` buttons so you can use custom buttons or modals.                                                                                                                   |
+| `naizo-ignore`          | `data-naizo-ignore`          | Any element                                                                                            | Excludes the element and its subtree from state binding while preserving it in auto-templates and exported HTML (`D12`, `EC07`).                                                                                     |
+| `naizo-strip`           | `data-naizo-strip`           | Any element                                                                                            | Excludes the element and its subtree from state binding and strips it from auto-templates and `exportHTML()` / `downloadHTML()` (`D12`, `D47`).                                                                      |
+| `naizo-id="scope"`      | `data-naizo-id="scope"`      | `<html>` or `<body>`                                                                                   | Scopes `localStorage` and IndexedDB keys (`<path>::<scope>`) to avoid collisions on `localhost` or `file://`.                                                                                                        |
+
+### Tier 2: Opt-In Advanced Attributes (HTTP Client, Pill Customization, & Manual Boot)
+
+| Short Attribute                     | HTML5 `data-*` Alias                     | Placement                               | Behavior                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ---------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `naizo-get="url"`                   | `data-naizo-get="url"`                   | `<button>`, `<a>`, or any element       | Fetches JSON or text via `GET` and routes `2xx` responses via `naizo-into` (or hydrates `#naizodb` when `naizo-into` is omitted, `D43`, `D51`).                                                                                                                                                                               |
+| `naizo-post="url"`                  | `data-naizo-post="url"`                  | `<button>` or any element               | Flushes pending edits and sends a CORS-safelisted `text/plain;charset=UTF-8` JSON `POST` (fire-and-forget unless `naizo-into` is set, `D51`).                                                                                                                                                                                 |
+| `naizo-into="target"`               | `data-naizo-into="target"`               | Element with `naizo-get` / `naizo-post` | Routes response into `field:<key>`, `list:<name>` (`Naizo.setList`), `custom:<key>`, `db` (saving non-empty `store` to `naizodb_backup_<key>` before replacement, `EC59`), or DOM-only `#selector` (`textContent`, skipping `[naizo-ignore]` / `[naizo-strip]` subtrees, `D22`, `EC50`).                                      |
+| `naizo-path="a.b.0"`                | `data-naizo-path="a.b.0"`                | Element with `naizo-get` / `naizo-post` | Extracts a nested property or array index from parsed JSON using `Object.hasOwn()` at each step (`EC24`, `EC50`).                                                                                                                                                                                                             |
+| `naizo-body="source"`               | `data-naizo-body="source"`               | Element with `naizo-post`               | Selects outgoing `POST` payload: `db` (default), `fields`, `custom`, `list:<name>`, or `field:<key>`.                                                                                                                                                                                                                         |
+| `naizo-trigger="click\|init\|load"` | `data-naizo-trigger="click\|init\|load"` | Element with `naizo-get` / `naizo-post` | Fires on `click` (default), `init` (boot only when target is empty), or `load` (every boot).                                                                                                                                                                                                                                  |
+| `naizo-cors="no-cors"`              | `data-naizo-cors="no-cors"`              | Element with `naizo-post`               | Sends an opaque fire-and-forget webhook `POST` when `naizo-into` is omitted (`D43`).                                                                                                                                                                                                                                          |
+| `naizo-mode="online\|local\|auto"`  | `data-naizo-mode="online\|local\|auto"`  | `<html>` or `<body>`                    | Overrides automatic Local Mode vs. Online Mode detection (`D41`, `EC48`).                                                                                                                                                                                                                                                     |
+| `naizo-pill-corner="corner"`        | `data-naizo-pill-corner="corner"`        | `<html>` or `<body>`                    | Sets the initial Status Pill corner (`bottom-right` default, `bottom-left`, `top-right`, `top-left`; `<body>` overrides `<html>`, invalid values fall back to `bottom-right`) when `naizodb_ui_<key>` has no user-dragged corner yet; preserved across `exportHTML()` / `downloadHTML()` (`D50`, `D57`).                      |
+| `naizo-no-pill`                     | `data-naizo-no-pill`                     | `<html>` or `<body>`                    | Skips mounting `#__naizodb_host__` (`<body>` overrides `<html>`, and `="false"` opts out) while retaining `#__naizodb_styles__`, `localStorage`, IndexedDB `fileHandle` auto-resume + ~2 s watch, and `⌘S` / `Ctrl+S`; logs a `console.warn` on malformed startup `#naizodb` JSON and is preserved on export (`D56`, `EC53`). |
+| `naizo-manual`                      | `data-naizo-manual`                      | `<html>`, `<body>`, or `<script>`       | Manual-boot escape hatch (do **not** add on standard pages): disables automatic `initNaizo()` boot when loading the browser IIFE bundle so custom harnesses can call `await Naizo.init()`.                                                                                                                                    |
 
 ### Scalar Element Coercion & Safety Rules (`D14`, `D22`, `EC12`, `EC15`, `EC18`, `EC19`, `EC21`, `EC25`, `EC55`, `EC56`)
 
@@ -170,9 +210,9 @@ Both short `naizo` / `naizo-*` attributes and HTML5 `data-naizo` / `data-naizo-*
 
 ---
 
-## 4. Programmatic API (`window.Naizo` / `window.NaizoDB`) & Events
+## 4. Tier 2 (Opt-In): Programmatic API (`window.Naizo` / `window.NaizoDB`) & Events
 
-Every store and bound-DOM operation is **100% synchronous** (`< 0.5 ms` read-after-write); only disk I/O (`save`, `link`, `unlink`), `copyJSON`, and `fetch` return Promises (`D57`):
+> **Opt-In Only (`D65`):** Do **not** add `<script>` blocks or call `window.Naizo.*` on standard guides, specs, forms, CSS `:has()` tabs, accordions, or checklists. When custom JavaScript is needed, every store and bound-DOM operation is **100% synchronous** (`< 0.5 ms` read-after-write); only disk I/O (`save`, `link`, `unlink`), `copyJSON`, and `fetch` return Promises (`D57`):
 
 ```javascript
 // 1. Custom JSON State (db.custom — O(1) read-only live view on Naizo.get(), D59)
@@ -193,7 +233,7 @@ Naizo.updateItem('tasks', 0, { done: true }); // Shallow-merges into item 0 acro
 Naizo.moveItem('tasks', 2, 0); // Emits naizo:change with { scope: 'lists', action: 'move', list, fromIndex, toIndex, source: 'api', db }
 Naizo.removeItem('tasks', 1);
 
-// 4. Synchronous Batching & Boot Readiness (M13.1, D57, EC54, EC57)
+// 4. Synchronous Batching & Parser-Safe Boot Readiness (M13.1, D57, D65, EC54, EC57, EC65)
 Naizo.batch(() => {
   // Nestable: updates store + bound DOM synchronously while coalescing persistence & naizo:change
   Naizo.set('activeNoteId', 'note-102');
@@ -201,9 +241,12 @@ Naizo.batch(() => {
   Naizo.setField('status', 'In Review');
 }); // Options: { silent?: boolean, deferPersist?: boolean }; emits 1 { scope: 'batch', action: 'batch', source: 'api', db } unless silent
 
-Naizo.ready((db) => {
-  // Runs synchronously if boot hydration already completed, or once on boot 'naizo:hydrate' (safe across <script defer> & module scripts)
-  console.log('Hydrated store ready:', db);
+// Always attach window listeners BEFORE window.Naizo?.ready(...) (plain <script> runs before <script defer>, EC65):
+window.addEventListener('naizo:hydrate', (e) => syncCustomUi(e.detail));
+window.addEventListener('naizo:change', (e) => syncCustomUi(e.detail.db));
+window.Naizo?.ready((db) => {
+  // Runs synchronously if boot hydration already completed, or queues in pendingReadyCallbacks Set pre-boot
+  syncCustomUi(db);
 });
 
 // 5. Mini-API Client, Dynamic Subtrees, Persistence, Reset, & Export
@@ -376,9 +419,9 @@ Use for multi-note engineering notebooks, ADR explorers, prompt libraries, or mu
       Naizo.set('activeNoteId', id);
     });
   });
-  Naizo.ready(syncNotebookUi);
   window.addEventListener('naizo:hydrate', syncNotebookUi);
   window.addEventListener('naizo:change', syncNotebookUi);
+  window.Naizo?.ready(syncNotebookUi);
 </script>
 ```
 
@@ -392,9 +435,9 @@ Use for multi-note engineering notebooks, ADR explorers, prompt libraries, or mu
 
 `naizo.js` stays lightweight, predictable, and framework-free by pairing its synchronous store with standard HTML5 controls instead of inventing a template/widget DSL. Always use these 7 native patterns instead of non-existent `naizo-*` widget attributes:
 
-#### (a) Persisted View Tabs: `<label>` + `.sr-only` `<input type="radio" naizo="active_tab">` + CSS `:has(:checked)`
+#### (a) Zero-JS Persisted View Tabs: `<label>` + `.sr-only` `<input type="radio" naizo="active_tab">` + CSS `:has(:checked)`
 
-> **Why `naizo.js` omits `naizo-tab` / `naizo-panel` (and needs no `.sr-only` `<select>` proxy):** Tab bars and routers are layout concerns (`D43`, `D57`). Native `<input type="radio" naizo="active_tab">` wrapped in `<label>` gives accessible roving keyboard navigation (`ArrowLeft` / `ArrowRight`), instant CSS `:has(:checked)` styling, and `#naizodb` persistence with 6 lines of panel-visibility JS (for collapsible sections, `<details naizo="section_open" open>` needs zero JS).
+> **Why `naizo.js` omits `naizo-tab` / `naizo-panel` (and why zero JavaScript is needed, `D43`, `D57`, `D65`, `EC65`):** Tab bars and routers are layout concerns. Native `<input type="radio" naizo="active_tab">` wrapped in `<label>` gives accessible roving keyboard navigation (`ArrowLeft` / `ArrowRight`), instant `#naizodb` persistence, and **100% pure-CSS panel switching (`0` `<script>` tags)** via `.tabs-root:has(input[name="view_tab"][value="board"]:checked) [data-tab-panel="board"]`—preventing `<script defer>` race conditions and staying interactive even inside scriptless or CSP-blocked `<iframe sandbox>` previewers (for collapsible sections, `<details naizo="section_open" open>` also needs zero JS).
 
 ```html
 <style>
@@ -412,34 +455,37 @@ Use for multi-note engineering notebooks, ADR explorers, prompt libraries, or mu
     border-bottom-color: currentColor;
     font-weight: 600;
   }
+  .tabs-root [data-tab-panel] {
+    display: none;
+  }
+  .tabs-root:has(input[name='view_tab'][value='board']:checked) [data-tab-panel='board'],
+  .tabs-root:has(input[name='view_tab'][value='metrics']:checked) [data-tab-panel='metrics'] {
+    display: block;
+  }
 </style>
 
-<nav class="tab-bar" role="tablist">
-  <label class="tab-btn">
-    <input type="radio" class="sr-only" name="view_tab" value="board" naizo="active_tab" checked />
-    Board
-  </label>
-  <label class="tab-btn">
-    <input type="radio" class="sr-only" name="view_tab" value="metrics" naizo="active_tab" />
-    Metrics
-  </label>
-</nav>
+<div class="tabs-root">
+  <nav class="tab-bar" role="tablist">
+    <label class="tab-btn">
+      <input
+        type="radio"
+        class="sr-only"
+        name="view_tab"
+        value="board"
+        naizo="active_tab"
+        checked
+      />
+      Board
+    </label>
+    <label class="tab-btn">
+      <input type="radio" class="sr-only" name="view_tab" value="metrics" naizo="active_tab" />
+      Metrics
+    </label>
+  </nav>
 
-<!-- Match static hidden attributes to initial #naizodb fields.active_tab ("board") -->
-<section data-tab-panel="board">Board content...</section>
-<section data-tab-panel="metrics" hidden>Metrics content...</section>
-
-<script>
-  function syncTabs() {
-    const active = Naizo.getField('active_tab') || 'board';
-    document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
-      panel.hidden = panel.dataset.tabPanel !== active;
-    });
-  }
-  Naizo.ready(syncTabs);
-  window.addEventListener('naizo:hydrate', syncTabs);
-  window.addEventListener('naizo:change', syncTabs);
-</script>
+  <section data-tab-panel="board">Board content...</section>
+  <section data-tab-panel="metrics">Metrics content...</section>
+</div>
 ```
 
 #### (b) Sub-Arrays Inside `[naizo-item]`: `D15` Pass-Through + `dataset.slotSignature` Memoization + `Naizo.batch()`
@@ -485,9 +531,9 @@ Use for multi-note engineering notebooks, ADR explorers, prompt libraries, or mu
       );
     });
   }
-  Naizo.ready(syncProjectSlots);
   window.addEventListener('naizo:hydrate', syncProjectSlots);
   window.addEventListener('naizo:change', syncProjectSlots);
+  window.Naizo?.ready(syncProjectSlots);
 </script>
 ```
 
@@ -559,9 +605,9 @@ Use for multi-note engineering notebooks, ADR explorers, prompt libraries, or mu
     },
     true,
   );
-  Naizo.ready(paintSliderTracks);
   window.addEventListener('naizo:hydrate', paintSliderTracks);
   window.addEventListener('naizo:change', paintSliderTracks);
+  window.Naizo?.ready(paintSliderTracks);
 </script>
 ```
 
@@ -609,9 +655,9 @@ Use for multi-note engineering notebooks, ADR explorers, prompt libraries, or mu
       }
     });
   }
-  Naizo.ready(syncCardMeta);
   window.addEventListener('naizo:hydrate', syncCardMeta);
   window.addEventListener('naizo:change', syncCardMeta);
+  window.Naizo?.ready(syncCardMeta);
 </script>
 ```
 
@@ -645,11 +691,11 @@ function syncTeamSelectOptions() {
     if (sel) buildOptions(sel, String(tasks[i]?.team ?? ''));
   });
 }
-Naizo.ready(syncTeamSelectOptions);
 window.addEventListener('naizo:hydrate', syncTeamSelectOptions);
 window.addEventListener('naizo:change', (e) => {
   if (e.detail?.list === 'teams' || e.detail?.scope === 'batch') syncTeamSelectOptions();
 });
+window.Naizo?.ready(syncTeamSelectOptions);
 ```
 
 #### (f) Delegated Native `'change'` for Commit-Time Cross-Field Derivation (`name → slug`)
@@ -701,7 +747,7 @@ function mergeSelectedRecords(sourceIds, canonicalTitle) {
 When helping a user compare design directions, layout options, architecture trade-offs, or copy variants, generate a self-persisting `naizo.js` comparison page (`design-lab.html`):
 
 - Bind option controls (`<input type="radio" name="direction" value="washi" naizo="direction">`, `<select naizo="measure">`, `<select naizo="inspector_layout">`) and a review notes `<textarea naizo="design_notes" rows="4">` to `#naizodb`.
-- Use `Naizo.ready()` + `naizo:hydrate` + `naizo:change` to switch live preview attributes (`document.documentElement.dataset.direction = Naizo.getField('direction')`) in real time.
+- Attach `window.addEventListener('naizo:hydrate', syncPreview)` and `window.addEventListener('naizo:change', syncPreview)` before `window.Naizo?.ready(syncPreview)` to switch live preview attributes (`document.documentElement.dataset.direction = Naizo.getField('direction')`) in real time (`EC65`).
 - Ask the user to explore the options in their browser, write feedback in the notes box, and press **`⌘S` / `Ctrl+S`** to save to disk. On the next turn, read `<script id="naizodb" type="application/json">` directly from disk to apply their exact selected options and written notes.
 
 ### Blueprint F: Declarative Mini-API Client, Webhooks, & `#net` Network Rules (`naizo-get` / `naizo-post`, `D43`, `D50`, `D51`, `D52`)

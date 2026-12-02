@@ -257,6 +257,7 @@
 	let store = createEmptyDb();
 	let storeInitialized = false;
 	let bootHydrated = false;
+	let pendingReadyCallbacks = /* @__PURE__ */ new Set();
 	let startupInvalidDb = false;
 	let liveDiskInvalidJson = false;
 	let repairingDiskInvalidDb = false;
@@ -4207,8 +4208,19 @@
 		syncStorageUi(mergedCollision);
 		window.dispatchEvent(new CustomEvent("naizo:hydrate", { detail: store }));
 	}
-	function detachListeners() {
+	function drainPendingReadyCallbacks() {
+		if (pendingReadyCallbacks.size === 0) return;
+		const drainEpoch = initEpoch;
+		const callbacks = Array.from(pendingReadyCallbacks);
+		pendingReadyCallbacks.clear();
+		for (const cb of callbacks) {
+			if (!isCurrentEpoch(drainEpoch)) return;
+			cb(ensureStore());
+		}
+	}
+	function resetListenersAndTimers(preservePendingReady) {
 		initEpoch += 1;
+		if (!preservePendingReady) pendingReadyCallbacks.clear();
 		stopDiskWatch();
 		writeInFlightPromise = null;
 		writeQueued = false;
@@ -4237,9 +4249,12 @@
 			listenerController = null;
 		}
 	}
+	function detachListeners() {
+		resetListenersAndTimers(false);
+	}
 	function attachListeners() {
 		if (typeof window !== "undefined" && typeof window.__naizoCleanup === "function" && window.__naizoCleanup !== detachListeners) window.__naizoCleanup();
-		detachListeners();
+		resetListenersAndTimers(true);
 		const controller = new AbortController();
 		listenerController = controller;
 		const { signal } = controller;
@@ -4274,10 +4289,8 @@
 				callback(ensureStore());
 				return;
 			}
-			if (typeof window === "undefined") return;
-			window.addEventListener("naizo:hydrate", () => {
-				callback(ensureStore());
-			}, { once: true });
+			pendingReadyCallbacks.add(callback);
+			if (typeof window !== "undefined" && typeof window.__naizoCleanup !== "function") window.__naizoCleanup = detachListeners;
 		},
 		batch(fn, options) {
 			if (batchDepth === 0) {
@@ -4704,6 +4717,7 @@
 			if (isNoPillMode()) console.warn("[naizo.js] <script id=\"naizodb\"> contains invalid JSON; automatic writes are paused to prevent data loss. Remove naizo-no-pill / data-naizo-no-pill to expose the Repair JSON control.");
 			updateUi("error", "Invalid #naizodb JSON");
 			bootHydrated = true;
+			drainPendingReadyCallbacks();
 			window.dispatchEvent(new CustomEvent("naizo:hydrate", { detail: store }));
 			const invalidHandleRes = await loadAndQueryPersistedHandle(currentInitEpoch, pageKey);
 			if (!invalidHandleRes.ok) return;
@@ -4744,6 +4758,7 @@
 		if (hasBootConflict) updateUi("conflict", "External Disk Edit · Conflict Backed Up");
 		else updateUnlinkedStatusUi(storedOk);
 		bootHydrated = true;
+		drainPendingReadyCallbacks();
 		window.dispatchEvent(new CustomEvent("naizo:hydrate", { detail: store }));
 		const validHandleRes = await loadAndQueryPersistedHandle(currentInitEpoch, pageKey);
 		if (!validHandleRes.ok) return;
