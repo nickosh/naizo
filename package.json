@@ -55,10 +55,13 @@
     "fmt": "vp fmt",
     "lint": "vp lint",
     "test": "vp test",
+    "test:e2e": "vp pack && playwright test",
+    "test:e2e:chromium": "vp pack && playwright test --project=chromium",
     "pack": "vp pack",
     "prepublishOnly": "vp pack"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.2",
     "jsdom": "^26.1.0",
     "typescript": "^5.8.3",

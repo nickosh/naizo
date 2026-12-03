@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" naizo-id="unrelated-budget-doc">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Unrelated Budget Tracker</title>
+    <script id="naizodb" type="application/json">
+      {
+        "_meta": {
+          "id": "unrelated-budget-doc"
+        },
+        "fields": {
+          "budget_owner": "Finance Ops",
+          "quarter": "Q4"
+        },
+        "lists": {
+          "expenses": [
+            {
+              "id": "exp-1",
+              "vendor": "Cloud Hosting",
+              "amount": 420
+            }
+          ]
+        },
+        "custom": {}
+      }
+    </script>
+    <script src="/dist/naizo.js" defer></script>
+  </head>
+  <body>
+    <article class="finance-ledger">
+      <h1>Quarterly Finance Ledger</h1>
+      <label>Budget Owner <input type="text" naizo="budget_owner" value="Finance Team" /></label>
+      <label>Quarter <input type="text" naizo="quarter" value="Q4" /></label>
+    </article>
+  </body>
+</html>

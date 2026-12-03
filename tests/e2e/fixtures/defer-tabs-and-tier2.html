@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" naizo-id="ec65-defer-fixture">
+  <head>
+    <meta charset="UTF-8" />
+    <title>EC65 Defer Order &amp; Zero-JS CSS Tabs</title>
+    <script id="naizodb" type="application/json">
+      {}
+    </script>
+    <script src="/dist/naizo.js?delayMs=35" defer></script>
+    <style>
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .tabs-bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .tab-label {
+        padding: 6px 12px;
+        border: 1px solid #cfc7bc;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .tab-label:has(input:checked) {
+        background: #1c1917;
+        color: #faf8f5;
+      }
+
+      [data-tab-panel] {
+        display: none;
+        padding: 12px;
+        border: 1px solid #e5e0d8;
+      }
+
+      .tabs-root:has(input[name='view_tab'][value='overview']:checked) [data-tab-panel='overview'],
+      .tabs-root:has(input[name='view_tab'][value='deploy']:checked) [data-tab-panel='deploy'],
+      .tabs-root:has(input[name='view_tab'][value='rollback']:checked) [data-tab-panel='rollback'] {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="tabs-root">
+      <h1>Deployment Runbook</h1>
+
+      <label>
+        Service Name
+        <input id="service-input" type="text" naizo="service_name" value="api-gateway" />
+      </label>
+
+      <div class="tabs-bar" role="tablist">
+        <label id="tab-overview" class="tab-label">
+          <input
+            type="radio"
+            class="sr-only"
+            name="view_tab"
+            value="overview"
+            naizo="active_tab"
+            checked
+          />
+          Overview
+        </label>
+        <label id="tab-deploy" class="tab-label">
+          <input type="radio" class="sr-only" name="view_tab" value="deploy" naizo="active_tab" />
+          Deploy
+        </label>
+        <label id="tab-rollback" class="tab-label">
+          <input type="radio" class="sr-only" name="view_tab" value="rollback" naizo="active_tab" />
+          Rollback
+        </label>
+      </div>
+
+      <section id="panel-overview" data-tab-panel="overview">
+        <p>Overview checklist panel.</p>
+      </section>
+      <section id="panel-deploy" data-tab-panel="deploy">
+        <p>Zero-downtime deploy steps.</p>
+      </section>
+      <section id="panel-rollback" data-tab-panel="rollback">
+        <p>Emergency rollback playbook.</p>
+      </section>
+
+      <div naizo-ignore>
+        <output id="custom-sync-badge">unhydrated</output>
+        <output id="custom-sync-count">0</output>
+        <output id="module-sync-badge">unhydrated</output>
+        <output id="module-sync-count">0</output>
+      </div>
+    </main>
+
+    <script>
+      const inlineReadyStateAtParse = document.readyState;
+      const inlineNaizoDefinedAtParse = typeof window.Naizo !== 'undefined';
+      document.body.dataset.inlineParseState = `${inlineReadyStateAtParse}:${String(inlineNaizoDefinedAtParse)}`;
+
+      let inlineRenderCount = 0;
+      function syncInlineUi() {
+        const badge = document.getElementById('custom-sync-badge');
+        const countEl = document.getElementById('custom-sync-count');
+        if (!badge || !countEl || !window.Naizo) return;
+        inlineRenderCount += 1;
+        const tab = String(window.Naizo.getField('active_tab') ?? '');
+        const svc = String(window.Naizo.getField('service_name') ?? '');
+        badge.textContent = `${tab}:${svc}`;
+        countEl.textContent = String(inlineRenderCount);
+      }
+
+      window.addEventListener('naizo:hydrate', syncInlineUi);
+      window.addEventListener('naizo:change', syncInlineUi);
+      window.Naizo?.ready(syncInlineUi);
+    </script>
+
+    <script type="module">
+      let moduleRenderCount = 0;
+      function syncModuleUi() {
+        const badge = document.getElementById('module-sync-badge');
+        const countEl = document.getElementById('module-sync-count');
+        if (!badge || !countEl || !window.Naizo) return;
+        moduleRenderCount += 1;
+        const tab = String(window.Naizo.getField('active_tab') ?? '');
+        badge.textContent = `mod:${tab}`;
+        countEl.textContent = String(moduleRenderCount);
+      }
+
+      window.addEventListener('naizo:hydrate', syncModuleUi);
+      window.addEventListener('naizo:change', syncModuleUi);
+      window.Naizo?.ready(syncModuleUi);
+    </script>
+  </body>
+</html>
