@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/nickosh/naizo/compare/v0.3.0...v0.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* harden Naizo.ready defer lifecycle and split Tier-1 zero-JS vs Tier-2 docs (M18.1) ([f37d875](https://github.com/nickosh/naizo/commit/f37d87546f64d8cc514492ca5cc95e29b880432a))
+
 ## [0.3.0](https://github.com/nickosh/naizo/compare/v0.2.0...v0.3.0) (2026-11-28)
 
 
