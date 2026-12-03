@@ -11263,6 +11263,25 @@ describe('naizo.js core runtime', () => {
     expect(skillMd).not.toContain('itemDataMap');
     expect(skillMd).not.toContain('createWritable()');
     expect(skillMd).not.toContain('fnv1a:');
+    expect(skillMd).toContain('<tbody>');
+    expect(skillMd).toContain('<li naizo-item contenteditable="true" naizo="text">');
+    expect(skillMd).toContain('PapaParse');
+    expect(advancedApiMd).toContain('input.alloc-range');
+    expect(advancedApiMd).toContain('var(--val, 0%)');
+    expect(advancedApiMd).toContain('var(--cap, 100%)');
+    expect(advancedApiMd).toContain('if (syncing) return;');
+
+    const externalLibsMd = readFileSync(
+      join(skillRoot, 'references/cookbook/external-libraries.md'),
+      'utf-8',
+    );
+    const dataAndApisMd = readFileSync(
+      join(skillRoot, 'references/cookbook/data-and-apis.md'),
+      'utf-8',
+    );
+    expect(externalLibsMd).toContain('(data-and-apis.md)');
+    expect(externalLibsMd).toContain('(../blueprints.md)');
+    expect(dataAndApisMd).toContain('(external-libraries.md)');
 
     // 2. Router links & symlink-free skills/naizo/ tree
     const assertNoSymlinks = (dir: string) => {

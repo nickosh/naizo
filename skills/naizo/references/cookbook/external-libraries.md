@@ -350,6 +350,8 @@ When a visitor downloads a `naizo.js` app via **`⬇ Save to PC`** and opens it 
 </body>
 ```
 
+- **Pairing maps with live HTTP feeds & saved route pins:** See [`data-and-apis.md`](data-and-apis.md) (§3 Multi-Provider CORS API Chains & 1-click `Naizo.setList('route', [])` clear/undo) and [`../blueprints.md`](../blueprints.md) (`weather`).
+
 ---
 
 ## 7. `canvas-confetti` & PapaParse (`file://` Worker Rules)

@@ -30,7 +30,7 @@ When `<script src=".../naizo.min.js" defer></script>` loads in `<head>`:
 </script>
 ```
 
-- Make custom `[naizo-ignore]` DOM enhancers idempotent across repeated `naizo:hydrate` and `naizo:change` passes, and match initial static `hidden` attributes in HTML to the initial `#naizodb` defaults.
+- Make custom `[naizo-ignore]` DOM enhancers idempotent across repeated `naizo:hydrate` and `naizo:change` passes (avoid bare `if (syncing) return;` guards, which drop queued updates under FIFO `naizo:change` dispatch), and match initial static `hidden` attributes in HTML to the initial `#naizodb` defaults.
 
 ---
 
@@ -97,7 +97,7 @@ window.addEventListener('naizo:change', (e) => {
   //   list?, key?, index?, fromIndex?, toIndex?, value?, db
   // }
   // User edits inside [naizo-item] emit { scope: 'lists', action: 'update', list, index, key, value, source: 'dom', db }.
-  // Re-entrant Naizo.* mutations inside a listener queue FIFO (non-reentrant, capped at 10 passes with console.warn).
+  // Re-entrant Naizo.* mutations inside a listener queue FIFO (non-reentrant, capped at 10 passes with console.warn — avoid bare if (syncing) return; guards that drop queued renders).
   console.log('Changed:', e.detail);
 });
 window.addEventListener('naizo:item', (e) => {
@@ -234,6 +234,23 @@ Store sub-arrays directly on each item (`item.slots` passes through untouched), 
 Use `Naizo.batch(fn, { deferPersist: true })` during high-frequency scrub gestures to update `store` and bound DOM synchronously in `< 0.5 ms` while deferring `JSON.stringify` / `localStorage` writes to the 150 ms debounce:
 
 ```html
+<style>
+  input.alloc-range {
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background:
+      linear-gradient(
+        to right,
+        #10b981 0% var(--val, 0%),
+        #e5e0d8 var(--val, 0%) var(--cap, 100%),
+        transparent var(--cap, 100%) 100%
+      ),
+      repeating-linear-gradient(-45deg, #f5f2eb 0 4px, #ded8cc 4px 8px);
+  }
+</style>
+
 <div id="alloc-group">
   <label>
     Build (<span naizo="alloc_build">40</span>%)

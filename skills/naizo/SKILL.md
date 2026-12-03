@@ -22,7 +22,7 @@ Every `naizo.js` HTML document sets `<html naizo-id="project-artifact-slug">` (p
 
 #### Option 1 (`{}`) — Simple & Hand-Written Pages
 
-`naizo.js` auto-seeds `fields` and `lists` from `<body>` defaults on boot (keeping `naizo="key"` explicit without typing initial values twice) and formats `#naizodb` on save:
+`naizo.js` auto-seeds `fields` (and any static `[naizo-item]` rows via an auto-inferred template; use Option 2 when pre-populating `<template naizo-template>` lists) from `<body>` defaults on boot—keeping `naizo="key"` explicit without typing initial values twice—and formats `#naizodb` on save:
 
 ```html
 <!doctype html>
@@ -109,9 +109,9 @@ Place initial list items inside `<script id="naizodb">` (`2`-space indented, `<`
 ### Tier-1 Declarative HTML Attributes (`naizo` / `data-naizo` supported everywhere)
 
 - **`naizo="key"` (`data-naizo="key"`):** Binds `<input>`, `<textarea>`, `<select>`, `<details>`, `[contenteditable]`, and passive leaves (`<span>`, `<h3>`) to `db.fields["key"]` or `item["key"]`.
-- **`naizo-list="name"` (`data-naizo-list="name"`):** Binds `[naizo-item]` children to `db.lists["name"]` (keeping multiple `[naizo-list="name"]` containers synchronized) and injects `+ Add Item` unless `naizo-no-controls`.
-- **`naizo-item` (`data-naizo-item`):** Marks a repeating row/card (reconciled in place across length changes without losing `document.activeElement` focus/caret); injects hover `↑` `↓` `×` controls.
-- **`naizo-template` (`data-naizo-template`):** Direct-child `<template>` blueprint inside `[naizo-list]` (author with `0` static `[naizo-item]` shells in `<body>`).
+- **`naizo-list="name"` (`data-naizo-list="name"`):** Binds `[naizo-item]` children on `<div>`, `<ul>`, `<ol>`, `<tbody>`, or `<table>` to `db.lists["name"]` (keeping multiple `[naizo-list="name"]` containers synchronized and placing `+ Add Item` after `<table>` on table repeaters) unless `naizo-no-controls`.
+- **`naizo-item` (`data-naizo-item`):** Marks a repeating row/card (`<div>`, `<li>`, `<tr>`, including self-bound `<li naizo-item contenteditable="true" naizo="text">`), reconciled in place across length changes without losing `document.activeElement` focus/caret; injects hover `↑` `↓` `×` controls (inside the last `<td>`/`<th>` on `<tr>` rows).
+- **`naizo-template` (`data-naizo-template`):** Direct-child `<template>` blueprint inside `[naizo-list]` (prefer with `0` static `[naizo-item]` shells in `<body>` under Option 2; if omitted on static rows, `naizo.js` auto-infers the template from the first `[naizo-item]`).
 - **`naizo-add="name"` / `naizo-remove` / `naizo-move="up|down"`:** Custom list add/delete/reorder `<button>` attributes (`data-naizo-add`, `data-naizo-remove`, `data-naizo-move`), paired with `naizo-no-controls` (`data-naizo-no-controls`).
 - **`naizo-ignore` (`data-naizo-ignore`) vs. `naizo-strip` (`data-naizo-strip`):** `naizo-ignore` excludes subtrees from state while **keeping** them in exported HTML; `naizo-strip` excludes subtrees and **strips** them on `Naizo.exportHTML()` / `⬇ Save to PC`.
 - **`naizo-id="scope"` (`data-naizo-id="scope"`):** Scopes `localStorage` (`naizodb_state_`, `naizodb_disk_hash_`, `naizodb_backup_`, `naizodb_ui_`) and IndexedDB handles to `<path>::<scope>`.
@@ -239,7 +239,7 @@ Keep Tier-1 pages dependency-free using Sections 1–3 above. When a task needs 
 | **[`references/cookbook/external-libraries.md`](references/cookbook/external-libraries.md)**<br>`https://naizo.js.org/references/cookbook/external-libraries.md` | Tailwind Play CDN, Basecoat UI (`.dark` & `.select` reset), Lucide, Mermaid, Prism/Highlight.js, Chart.js (`chart.update('none')`), `Origin: null` OpenLayers maps, `canvas-confetti`.                                               |
 | **[`references/cookbook/media-and-motion.md`](references/cookbook/media-and-motion.md)**<br>`https://naizo.js.org/references/cookbook/media-and-motion.md`       | Self-contained inline `<svg>` / `data:image/*` pictures, HiDPI `<canvas>`, dual favicons, `<g transform>` + `fill-box` motion, FLIP, modular SVG avatars, Web Audio synth FX & music loops.                                          |
 | **[`references/cookbook/forms-and-layouts.md`](references/cookbook/forms-and-layouts.md)**<br>`https://naizo.js.org/references/cookbook/forms-and-layouts.md`    | Dense multi-column CSS Grid `min-width: 0` `<select>` containment, top-aligned `<textarea>`, `data-filled` triage states, drag-safe `<dialog naizo-ignore>`, `naizo-pill-corner` clearance.                                          |
-| **[`references/cookbook/data-and-apis.md`](references/cookbook/data-and-apis.md)**<br>`https://naizo.js.org/references/cookbook/data-and-apis.md`                | Offline drag-and-drop CSV `FileReader` + `rowHash` dedup + `Naizo.setList()`, Slack/Sheets TSV clipboard exporters, multi-provider `Naizo.fetch()` chains, `#api-receipt` `#selector` rules.                                         |
+| **[`references/cookbook/data-and-apis.md`](references/cookbook/data-and-apis.md)**<br>`https://naizo.js.org/references/cookbook/data-and-apis.md`                | Offline drag-and-drop CSV (`FileReader` / PapaParse) + `rowHash` dedup + `Naizo.setList()`, Slack/Sheets TSV clipboard exporters, multi-provider `Naizo.fetch()` chains, `#api-receipt` `#selector` rules.                           |
 | **[`references/cookbook/cli-and-testing.md`](references/cookbook/cli-and-testing.md)**<br>`https://naizo.js.org/references/cookbook/cli-and-testing.md`          | Quoted-attribute-safe Node.js & Python 3 surgical `#naizodb` CLI writers, `gws` / CSV / `.xlsx` seeding pipelines, and real-browser Playwright verification (`pageerror`, Shadow DOM, `reset()`).                                    |
 
 ---

@@ -157,7 +157,7 @@ function buildSlackAllocationReport(months) {
 
 ## 3. Multi-Provider CORS API Chains (`Origin: null` `file://` Rules & Non-Mutating `Naizo.fetch()`)
 
-When a local `.html` file runs over `file://`, the browser sends `Origin: null` (requiring `Access-Control-Allow-Origin: *` to read HTTP responses and blocking relative `fetch('./data.json')`). When pulling live forecasts, geocoding, or telemetry feeds:
+When a local `.html` file runs over `file://`, the browser sends `Origin: null` (requiring `Access-Control-Allow-Origin: *` to read HTTP responses and blocking relative `fetch('./data.json')`). When pulling live forecasts, geocoding, or telemetry feeds (pair with [`external-libraries.md`](external-libraries.md) §6 when mounting a `file://`-portable OpenLayers map):
 
 1. **Call `await Naizo.fetch(url)` without `options.into`:** Omitting `options.into` drives the Status Pill's rightmost `#net` wired-globe indicator (`API active` emerald sweep → `API idle` or `API request failed`), suppresses thrown exceptions (`{ ok, status, data, error }`), and **never mutates `#naizodb`** – keeping transient API arrays out of your saved `.html` file until promoted.
 2. **Chain CORS-enabled providers with sequence-token cancellation (`++activeReqId`):** Prevents slower earlier requests from overwriting newer user clicks.
