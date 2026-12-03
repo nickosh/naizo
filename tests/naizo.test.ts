@@ -11387,6 +11387,42 @@ describe('naizo.js core runtime', () => {
       rmSync(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  it('validates M16.2 Playwright E2E config, package scripts, CI Chromium gating, and OIDC release isolation (M16.2, D32, D49, D59)', () => {
+    const pwConfigPath = resolve(process.cwd(), 'playwright.config.ts');
+    expect(existsSync(pwConfigPath)).toBe(true);
+    const pwConfig = readFileSync(pwConfigPath, 'utf-8');
+    expect(pwConfig).toContain("testDir: './tests/e2e'");
+    expect(pwConfig).toContain("testMatch: '**/*.spec.ts'");
+
+    expect(pkgJson.scripts['test:e2e']).toBe('vp pack && playwright test');
+    expect(pkgJson.scripts['test:e2e:chromium']).toBe(
+      'vp pack && playwright test --project=chromium',
+    );
+    expect(pkgJson.files).toEqual([
+      'dist/naizo.js',
+      'dist/naizo.min.js',
+      'dist/index.mjs',
+      'dist/index.d.mts',
+      'README.md',
+      'CHANGELOG.md',
+    ]);
+
+    const ciYml = readFileSync(resolve(process.cwd(), '.github/workflows/ci.yml'), 'utf-8');
+    const releaseYml = readFileSync(
+      resolve(process.cwd(), '.github/workflows/release.yml'),
+      'utf-8',
+    );
+    expect(ciYml).toContain('vp exec playwright install --with-deps chromium');
+    expect(ciYml).toContain('vp run test:e2e:chromium');
+    expect(ciYml).toMatch(
+      /Install Playwright Chromium browser[\s\S]*?inputs\.pages_source != 'latest-release'/,
+    );
+    expect(ciYml).toMatch(
+      /Run real-browser Playwright E2E suite \(Chromium\)[\s\S]*?inputs\.pages_source != 'latest-release'/,
+    );
+    expect(releaseYml).not.toContain('playwright');
+  });
 });
 
 function cloneJsonForTest<T>(val: T): T {

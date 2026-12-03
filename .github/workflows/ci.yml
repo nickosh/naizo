@@ -34,7 +34,7 @@ jobs:
   verify:
     name: Verify (check, test, pack)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,6 +95,14 @@ jobs:
           test -f dist/index.mjs
           test -f dist/index.d.mts
           git diff --exit-code dist/naizo.js
+
+      - name: Install Playwright Chromium browser
+        if: github.event_name != 'workflow_dispatch' || inputs.pages_source != 'latest-release'
+        run: vp exec playwright install --with-deps chromium
+
+      - name: Run real-browser Playwright E2E suite (Chromium)
+        if: github.event_name != 'workflow_dispatch' || inputs.pages_source != 'latest-release'
+        run: vp run test:e2e:chromium
 
       - name: Audit npm package contents
         run: |

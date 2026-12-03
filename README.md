@@ -416,11 +416,12 @@ Several tools explore reactive HTML, declarative persistence, or self-saving sin
 If you are contributing to `naizo.js` itself (modifying `src/` or running the automated test suite), this repository uses the [Vite+ CLI](https://viteplus.dev/guide/global-cli) (`vp`):
 
 ```bash
-vp install  # Install dependencies
-vp pack     # Build dist/naizo.js, dist/naizo.min.js, dist/index.mjs, and dist/index.d.mts
-vp test     # Run Vitest unit & DOM suite against built outputs
-vp check    # Run Oxfmt, Oxlint, and type-checking together
-vp dev      # Start the local playground dev server (http://localhost:3000)
+vp install      # Install dependencies
+vp pack         # Build dist/naizo.js, dist/naizo.min.js, dist/index.mjs, and dist/index.d.mts
+vp test         # Run Vitest unit & DOM suite against built outputs
+vp run test:e2e # Run real-browser Playwright E2E suite against built outputs
+vp check        # Run Oxfmt, Oxlint, and type-checking together
+vp dev          # Start the local playground dev server (http://localhost:3000)
 ```
 
 See [AGENTS.md](AGENTS.md) for architecture and contributor conventions and [docs/PUBLISHING.md](docs/PUBLISHING.md) for release and npm publication workflows.

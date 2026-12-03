@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" naizo-id="third-party-dom-fixture">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Third-Party DOM Isolation Fixture</title>
+    <script id="naizodb" type="application/json">
+      {
+        "_meta": {},
+        "fields": {
+          "title": "Clean Source File"
+        },
+        "lists": {},
+        "custom": {}
+      }
+    </script>
+    <script>
+      // Simulates Tailwind Play CDN / Mermaid injecting runtime styles & DOM nodes on load
+      window.addEventListener('DOMContentLoaded', () => {
+        const injectedStyle = document.createElement('style');
+        injectedStyle.id = 'runtime-injected-css';
+        injectedStyle.textContent = '.third-party-widget { border: 1px solid teal; }';
+        document.head.appendChild(injectedStyle);
+
+        const widget = document.createElement('div');
+        widget.id = 'third-party-widget';
+        widget.className = 'third-party-widget';
+        widget.textContent = 'Injected by runtime library';
+        document.body.appendChild(widget);
+      });
+    </script>
+    <script src="/dist/naizo.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <label>Document Title <input id="doc-title" type="text" naizo="title" value="" /></label>
+    </main>
+  </body>
+</html>
