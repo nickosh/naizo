@@ -38,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pinned VP environment without project dependencies
-        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: package.json
           node-version-file: .node-version
@@ -73,7 +73,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pinned VP environment without a release cache
-        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: package.json
           node-version-file: .node-version
@@ -121,7 +121,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pinned VP environment without project dependencies
-        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: package.json
           node-version-file: .node-version
