@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup pinned Vite+ environment
-        uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af # v1.21.2
+        uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           version-file: package.json
           node-version-file: .node-version
@@ -138,7 +138,7 @@ jobs:
           github.ref == 'refs/heads/main' &&
           (github.event_name == 'workflow_dispatch' ||
            contains(github.event.head_commit.message, 'chore(main): release '))
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
